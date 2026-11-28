@@ -6,7 +6,6 @@ import {
   faLeaf,
   faSeedling,
   faCartShopping,
-  faStar,
   faMagnifyingGlass,
   faXmark,
   faArrowLeft,
@@ -322,18 +321,18 @@ export default function StoreHome() {
 
           <div className="absolute inset-0 bg-gradient-to-l from-[#102e20]/95 via-[#173d2b]/65 to-[#173d2b]/10" />
 
-          <div className="relative z-10 flex items-center min-h-[390px] sm:min-h-[510px] px-6 sm:px-12 lg:px-20">
+          <div className="relative z-10 flex items-center min-h-[390px] sm:min-h-[510px] px-4 sm:px-12 lg:px-20 py-8">
 
             <div className="max-w-xl text-white">
 
-              <div className="flex items-center gap-2 mb-5">
+              <div className="flex items-center gap-2 mb-4 sm:mb-5">
                 <span className="w-8 h-[1px] bg-[#c4d4a4]" />
-                <span className="text-[#d6e4bd] text-xs sm:text-sm font-bold tracking-wider">
+                <span className="text-[#d6e4bd] text-[10px] sm:text-sm font-bold tracking-wider">
                   VERDA LANDSCAPE & GARDENS
                 </span>
               </div>
 
-              <h1 className="text-4xl sm:text-6xl lg:text-7xl font-black leading-tight mb-5">
+              <h1 className="text-3xl sm:text-6xl lg:text-7xl font-black leading-tight mb-4 sm:mb-5">
                 الطبيعة أجمل
                 <br />
                 <span className="text-[#c7d9a7]">
@@ -341,26 +340,27 @@ export default function StoreHome() {
                 </span>
               </h1>
 
-              <p className="text-sm sm:text-lg text-white/85 leading-8 mb-8 max-w-md">
+              <p className="text-xs sm:text-lg text-white/85 leading-7 sm:leading-8 mb-5 sm:mb-8 max-w-md">
                 اكتشف عالم النباتات وتنسيق الحدائق،
                 واختر لمكانك لمسة طبيعية تعيش معاك كل يوم.
               </p>
 
-              <div className="flex flex-wrap gap-3">
+              {/* أزرار صغيرة بجانب بعضها على الموبايل */}
+              <div className="flex flex-row flex-nowrap items-center gap-2 sm:gap-3">
 
                 <button
                   onClick={() => scrollToSection('products')}
-                  className="flex items-center justify-center gap-3 bg-[#c4d49e] hover:bg-[#d4e1b7] text-[#173d2b] px-7 py-3.5 rounded-full font-black text-sm transition shadow-lg"
+                  className="flex-1 sm:flex-none whitespace-nowrap flex items-center justify-center gap-1.5 sm:gap-3 bg-[#c4d49e] hover:bg-[#d4e1b7] text-[#173d2b] px-3 sm:px-7 py-2.5 sm:py-3.5 rounded-full font-black text-[10px] sm:text-sm transition shadow-lg"
                 >
                   اكتشف المنتجات
-                  <FontAwesomeIcon icon={faArrowLeft} />
+                  <FontAwesomeIcon icon={faArrowLeft} className="text-[9px] sm:text-sm" />
                 </button>
 
                 <button
                   onClick={() => scrollToSection('design')}
-                  className="flex items-center justify-center gap-2 border border-white/60 hover:bg-white/10 text-white px-7 py-3.5 rounded-full font-bold text-sm transition"
+                  className="flex-1 sm:flex-none whitespace-nowrap flex items-center justify-center gap-1.5 sm:gap-2 border border-white/60 hover:bg-white/10 text-white px-3 sm:px-7 py-2.5 sm:py-3.5 rounded-full font-bold text-[10px] sm:text-sm transition"
                 >
-                  <FontAwesomeIcon icon={faPalette} />
+                  <FontAwesomeIcon icon={faPalette} className="text-[10px] sm:text-sm" />
                   خدمات التصميم
                 </button>
 
@@ -368,7 +368,7 @@ export default function StoreHome() {
             </div>
           </div>
 
-          <div className="absolute bottom-5 left-6 sm:left-10 text-white/70 text-[10px] tracking-[3px]">
+          <div className="absolute bottom-4 left-4 sm:bottom-5 sm:left-10 text-white/70 text-[8px] sm:text-[10px] tracking-[2px] sm:tracking-[3px]">
             LIVE GREEN · LIVE BETTER
           </div>
         </div>
@@ -380,7 +380,6 @@ export default function StoreHome() {
         className="max-w-7xl mx-auto px-3 sm:px-6 pt-12 sm:pt-16 pb-8 scroll-mt-32"
       >
 
-        {/* Section Heading */}
         <div className="flex items-end justify-between gap-3 mb-6">
 
           <div>
@@ -427,10 +426,9 @@ export default function StoreHome() {
 
         </div>
 
-        {/* Categories - Compact Horizontal List */}
+        {/* Categories */}
         {!searchTerm && categories.length > 0 && (
           <div className="mb-7">
-
             <div className="flex items-center gap-2 overflow-x-auto pb-3 scrollbar-hide">
 
               <button
@@ -488,12 +486,8 @@ export default function StoreHome() {
         ) : filteredProducts.length === 0 ? (
 
           <div className="bg-white rounded-3xl border border-[#edf0e9] text-center py-16 px-5">
-
             <div className="w-16 h-16 bg-[#f2f5ef] text-[#78966c] rounded-full flex items-center justify-center mx-auto mb-5">
-              <FontAwesomeIcon
-                icon={faMagnifyingGlass}
-                className="text-2xl"
-              />
+              <FontAwesomeIcon icon={faMagnifyingGlass} className="text-2xl" />
             </div>
 
             <h3 className="text-xl font-black text-[#193b2b]">
@@ -516,7 +510,6 @@ export default function StoreHome() {
                 عرض كل المنتجات
               </button>
             )}
-
           </div>
 
         ) : (
@@ -530,7 +523,6 @@ export default function StoreHome() {
                 className="bg-white rounded-2xl sm:rounded-3xl overflow-hidden border border-[#edf0e9] hover:shadow-xl transition duration-300 group"
               >
 
-                {/* Product Image */}
                 <Link
                   to={`/product/${p.id}`}
                   className="block relative aspect-square bg-[#f1f5ed] overflow-hidden"
@@ -557,7 +549,6 @@ export default function StoreHome() {
                   </span>
                 </Link>
 
-                {/* Product Details */}
                 <div className="p-3 sm:p-4">
 
                   <p className="text-[#91a087] text-[9px] sm:text-[10px] font-bold mb-2 truncate">
@@ -571,7 +562,6 @@ export default function StoreHome() {
                   </Link>
 
                   <div className="flex flex-wrap items-center gap-1 mb-3">
-
                     <span className="text-[#315c3b] font-black text-sm sm:text-lg">
                       {Number(p.effectivePrice || 0).toLocaleString('ar-EG')}
                     </span>
@@ -585,7 +575,6 @@ export default function StoreHome() {
                         {Number(p.basePrice || 0).toLocaleString('ar-EG')}
                       </span>
                     )}
-
                   </div>
 
                   <button
@@ -671,7 +660,7 @@ export default function StoreHome() {
 
       </section>
 
-      {/* Trust Features - Compact */}
+      {/* Trust Features */}
       <section className="max-w-7xl mx-auto px-3 sm:px-6 pb-12">
 
         <div className="grid grid-cols-3 gap-3 sm:gap-6">

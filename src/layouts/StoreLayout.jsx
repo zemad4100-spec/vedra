@@ -134,8 +134,8 @@ export default function StoreLayout() {
       alt="VERDA - Landscape & Gardens"
       className={`object-contain ${
         footer
-          ? 'w-[600px] sm:w-[700px] max-h-48'
-          : 'w-[520px] sm:w-[620px] max-h-[150px]'
+          ? 'w-[400px] sm:w-[500px] max-h-48'
+          : 'w-[320px] sm:w-[420px] max-h-[150px]'
       }`}
     />
   );
