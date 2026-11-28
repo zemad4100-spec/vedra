@@ -296,7 +296,7 @@ export default function StoreHome() {
         <div className="relative min-h-[440px] sm:min-h-[510px] rounded-[24px] sm:rounded-[35px] overflow-hidden bg-[#173d2b] shadow-md">
 
           <img
-            src="https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?auto=format&fit=crop&w=2000&q=85"
+            src="https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?auto=format&fit=crop&w=2000&q=85https://cdn.files.salla.network/homepage/518321068/7609e53f-8929-42fd-9344-6c79c7bb1302_900x900.webp"
             alt="VERDA Gardens"
             className="absolute inset-0 w-full h-full object-cover object-center"
           />
