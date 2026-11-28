@@ -3,6 +3,7 @@ import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import { cartService } from '../services/cartService';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import logo from '../assets/logo-verda.png';
 
 import {
   faMagnifyingGlass,
@@ -18,24 +19,17 @@ import {
   faRightFromBracket
 } from '@fortawesome/free-solid-svg-icons';
 
-import { faWhatsapp } from '@fortawesome/free-brands-svg-icons';
-
-const WHATSAPP_NUMBER = '201133109768';
-
 export default function StoreLayout() {
   const [user, setUser] = useState(null);
   const [cartCount, setCartCount] = useState(0);
   const [mobileMenu, setMobileMenu] = useState(false);
   const [search, setSearch] = useState('');
-  const [logoError, setLogoError] = useState(false);
 
   const location = useLocation();
   const navigate = useNavigate();
 
   const isAdmin = user &&
     ['Admin', 'StoreManager'].includes(user.role);
-
-  const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}`;
 
   useEffect(() => {
     try {
@@ -134,26 +128,15 @@ export default function StoreLayout() {
   };
 
   const Logo = ({ footer = false }) => {
-    if (logoError) {
-      return (
-        <span className={`font-black tracking-widest ${
-          footer ? 'text-2xl text-white' : 'text-2xl text-[#173d2b]'
-        }`}>
-          VERDA
-        </span>
-      );
-    }
-
     return (
       <img
-        src="/logo-verda.png"
+        src={logo}
         alt="VERDA Landscape & Gardens"
         className={
           footer
             ? 'h-16 w-auto max-w-[190px] object-contain object-right brightness-0 invert'
             : 'h-12 sm:h-16 w-auto max-w-[150px] sm:max-w-[190px] object-contain'
         }
-        onError={() => setLogoError(true)}
       />
     );
   };
@@ -222,18 +205,6 @@ export default function StoreLayout() {
 
             {/* Header Actions */}
             <div className="flex items-center gap-2 sm:gap-4 shrink-0">
-
-              {/* WhatsApp - Header Only */}
-              <a
-                href={whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="تواصل عبر واتساب"
-                title="تواصل عبر واتساب"
-                className="w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center rounded-xl bg-[#e9fbee] text-[#25D366] hover:bg-[#25D366] hover:text-white transition"
-              >
-                <FontAwesomeIcon icon={faWhatsapp} className="text-xl sm:text-2xl" />
-              </a>
 
               {/* Account */}
               <Link
@@ -405,16 +376,6 @@ export default function StoreLayout() {
               <h3 className="font-bold text-lg mb-4">تواصل معنا</h3>
 
               <div className="space-y-4 text-sm text-white/80">
-
-                <a
-                  href={whatsappUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-3 hover:text-white transition"
-                >
-                  <FontAwesomeIcon icon={faWhatsapp} className="text-[#25D366] text-xl" />
-                  <span dir="ltr">+20 113 310 9768</span>
-                </a>
 
                 <p className="flex items-center gap-3">
                   <FontAwesomeIcon icon={faMagnifyingGlass} className="text-[#c3d5a5]" />
