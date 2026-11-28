@@ -1,720 +1,543 @@
 
-import { useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { cartService } from '../services/cartService';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+
 import {
-  faLeaf,
-  faSeedling,
-  faCartShopping,
-  faStar,
   faMagnifyingGlass,
-  faXmark,
-  faArrowLeft,
-  faPlantWilt,
+  faUser,
+  faCartShopping,
+  faGear,
+  faHouse,
+  faLeaf,
   faPalette,
-  faTruckFast,
-  faGem
+  faPhone,
+  faBars,
+  faXmark,
+  faRightFromBracket
 } from '@fortawesome/free-solid-svg-icons';
 
-import api from '../services/api';
-import { showSuccess, showError } from '../utils/toast';
+import { faWhatsapp } from '@fortawesome/free-brands-svg-icons';
 
-// توحيد النص العربي لتسهيل البحث
-const normalizeText = (value) => {
-  return String(value || '')
-    .toLocaleLowerCase()
-    .trim()
-    .replace(/[أإآ]/g, 'ا')
-    .replace(/ى/g, 'ي')
-    .replace(/ة/g, 'ه')
-    .replace(/ـ/g, '')
-    .replace(/[\u064B-\u065F\u0670]/g, '')
-    .replace(/\s+/g, ' ');
-};
+const WHATSAPP_NUMBER = '201133109768';
 
-// استخراج الأقسام الرئيسية والفرعية
-const flattenCategories = (categories = []) => {
-  const result = [];
+export default function StoreLayout() {
+  const [user, setUser] = useState(null);
+  const [cartCount, setCartCount] = useState(0);
+  const [mobileMenu, setMobileMenu] = useState(false);
+  const [search, setSearch] = useState('');
+  const [logoError, setLogoError] = useState(false);
 
-  const visit = (items, parent = null) => {
-    items.forEach((category) => {
-      result.push({
-        ...category,
-        parentName: parent?.nameAr || null,
-        isChild: Boolean(parent)
-      });
-
-      if (Array.isArray(category.children) && category.children.length) {
-        visit(category.children, category);
-      }
-    });
-  };
-
-  visit(categories);
-  return result;
-};
-
-// تحديد أسماء القسم والأقسام التابعة له
-const getCategoryNames = (category, allCategories) => {
-  const names = [
-    normalizeText(category.nameAr),
-    normalizeText(category.nameEn)
-  ];
-
-  const addChildren = (parent) => {
-    (parent.children || []).forEach((child) => {
-      names.push(normalizeText(child.nameAr));
-      names.push(normalizeText(child.nameEn));
-      addChildren(child);
-    });
-  };
-
-  const original = allCategories.find(
-    (item) => item.id === category.id
-  );
-
-  if (original) addChildren(original);
-
-  return names.filter(Boolean);
-};
-
-export default function StoreHome() {
+  const location = useLocation();
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
 
-  const [products, setProducts] = useState([]);
-  const [categories, setCategories] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [addingId, setAddingId] = useState(null);
-  const [selectedCategory, setSelectedCategory] = useState(null);
+  const isAdmin = user &&
+    ['Admin', 'StoreManager'].includes(user.role);
 
-  const rawSearchTerm = searchParams.get('search') || '';
-  const searchTerm = normalizeText(rawSearchTerm);
+  const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}`;
 
-  const flatCategories = useMemo(
-    () => flattenCategories(categories),
-    [categories]
-  );
+  useEffect(() => {
+    try {
+      const userData = localStorage.getItem('user');
+      if (userData) {
+        setUser(JSON.parse(userData));
+      }
+    } catch (err) {
+      console.error('User Error:', err);
+    }
+  }, []);
 
-  // القسم المختار ومنتجات الأقسام التابعة له
-  const selectedCategoryNames = useMemo(() => {
-    if (!selectedCategory) return [];
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    setSearch(params.get('search') || '');
+  }, [location.search]);
 
-    const category = flatCategories.find(
-      (item) => item.id === selectedCategory
-    );
+  const fetchCartCount = async () => {
+    const sessionId = localStorage.getItem('sessionId');
 
-    if (!category) return [];
+    if (!sessionId) {
+      setCartCount(0);
+      return;
+    }
 
-    return getCategoryNames(category, categories);
-  }, [selectedCategory, flatCategories, categories]);
-
-  // فلترة المنتجات
-  const filteredProducts = useMemo(() => {
-    return products.filter((p) => {
-      const productCategoryNames = [
-        normalizeText(p.categoryNameAr),
-        normalizeText(p.categoryNameEn),
-        normalizeText(p.category?.nameAr),
-        normalizeText(p.category?.nameEn),
-        normalizeText(p.category?.name),
-        normalizeText(p.categoryName)
-      ].filter(Boolean);
-
-      const matchesCategory =
-        !selectedCategory ||
-        productCategoryNames.some((name) =>
-          selectedCategoryNames.includes(name)
-        );
-
-      const searchableFields = [
-        p.nameAr,
-        p.name,
-        p.nameEn,
-        p.sku,
-        p.description,
-        p.descriptionAr,
-        p.descriptionEn,
-        p.shortDescAr,
-        p.shortDescEn,
-        p.categoryNameAr,
-        p.categoryNameEn,
-        p.category?.nameAr,
-        p.category?.nameEn,
-        p.category?.name
-      ];
-
-      const matchesSearch =
-        !searchTerm ||
-        searchableFields.some((field) =>
-          normalizeText(field).includes(searchTerm)
-        );
-
-      return matchesCategory && matchesSearch;
-    });
-  }, [products, searchTerm, selectedCategory, selectedCategoryNames]);
-
-  const scrollToSection = (id) => {
-    document.getElementById(id)?.scrollIntoView({
-      behavior: 'smooth',
-      block: 'start'
-    });
+    try {
+      const res = await cartService.getCart(sessionId);
+      setCartCount(res.data.data?.totalItems || 0);
+    } catch (err) {
+      console.error('Cart Error:', err);
+    }
   };
 
-  // اختيار قسم
-  const handleCategoryClick = (categoryId) => {
-    setSelectedCategory(categoryId);
+  useEffect(() => {
+    fetchCartCount();
+
+    const updateCart = () => fetchCartCount();
+
+    window.addEventListener('cart-updated', updateCart);
+
+    return () => {
+      window.removeEventListener('cart-updated', updateCart);
+    };
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (!location.hash) return;
+
+    const sectionId = location.hash.slice(1);
+
+    const timer = window.setTimeout(() => {
+      document.getElementById(sectionId)?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start'
+      });
+    }, 250);
+
+    return () => window.clearTimeout(timer);
+  }, [location.pathname, location.hash, location.search]);
+
+  useEffect(() => {
+    setMobileMenu(false);
+  }, [location.pathname, location.hash]);
+
+  const handleSearch = (e) => {
+    e.preventDefault();
+
+    const term = search.trim();
 
     navigate({
       pathname: '/',
-      search: searchParams.toString()
-        ? `?${searchParams.toString()}`
-        : '',
+      search: term ? `?search=${encodeURIComponent(term)}` : '',
       hash: '#products'
     });
-
-    setTimeout(() => scrollToSection('products'), 100);
   };
 
-  // إلغاء فلترة القسم
-  const clearCategory = () => {
-    setSelectedCategory(null);
-    setTimeout(() => scrollToSection('products'), 100);
+  const logout = () => {
+    localStorage.clear();
+    setUser(null);
+    setCartCount(0);
+    navigate('/login');
   };
 
-  // تحميل المنتجات والأقسام
-  useEffect(() => {
-    let cancelled = false;
+  const navItems = [
+    { to: '/', label: 'الرئيسية', icon: faHouse },
+    { to: '/#products', label: 'تسوق', icon: faLeaf },
+    { to: '/#design', label: 'التصميم', icon: faPalette },
+    { to: '/#contact', label: 'تواصل', icon: faPhone }
+  ];
 
-    const fetchData = async () => {
-      setLoading(true);
-
-      try {
-        const [categoriesResponse, firstProductsResponse] =
-          await Promise.all([
-            api.get('/Categories'),
-            api.get('/Products', {
-              params: {
-                pageNumber: 1,
-                pageSize: 100
-              }
-            })
-          ]);
-
-        const categoriesData =
-          categoriesResponse.data?.data || [];
-
-        const firstData =
-          firstProductsResponse.data?.data;
-
-        let allProducts = firstData?.items || [];
-
-        const totalPages = Number(firstData?.totalPages || 1);
-
-        if (totalPages > 1) {
-          const pageRequests = [];
-
-          for (let page = 2; page <= totalPages; page++) {
-            pageRequests.push(
-              api.get('/Products', {
-                params: {
-                  pageNumber: page,
-                  pageSize: 100
-                }
-              })
-            );
-          }
-
-          const pageResponses = await Promise.all(pageRequests);
-
-          pageResponses.forEach((response) => {
-            const items = response.data?.data?.items || [];
-            allProducts = [...allProducts, ...items];
-          });
-        }
-
-        if (!cancelled) {
-          setCategories(
-            Array.isArray(categoriesData) ? categoriesData : []
-          );
-          setProducts(allProducts);
-        }
-      } catch (err) {
-        console.error('Store Data Error:', err);
-
-        if (!cancelled) {
-          showError('تعذر تحميل المنتجات أو الأقسام');
-        }
-      } finally {
-        if (!cancelled) {
-          setLoading(false);
-        }
-      }
-    };
-
-    fetchData();
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  // إضافة للسلة
-  const handleAddToCart = async (productId) => {
-    if (addingId !== null) return;
-
-    setAddingId(productId);
-
-    try {
-      const res = await api.post('/Cart/items', {
-        productId,
-        quantity: 1
-      });
-
-      if (res.data.success) {
-        showSuccess('تمت الإضافة للسلة بنجاح');
-        window.dispatchEvent(new Event('cart-updated'));
-      } else {
-        showError(res.data.message || 'فشل الإضافة للسلة');
-      }
-    } catch (err) {
-      showError(
-        err.response?.data?.message ||
-        'فشل الإضافة للسلة، تأكد من تسجيل الدخول'
-      );
-    } finally {
-      setAddingId(null);
-    }
-  };
-
-  const selectedCategoryName = flatCategories.find(
-    (item) => item.id === selectedCategory
-  )?.nameAr;
-
-  // رابط صورة المنتج
-  const getProductImage = (product) => {
-    const image = product.mainImageUrl;
-
-    if (!image) {
-      return 'https://placehold.co/600x600/f1f5ed/52734d?text=VERDA';
+  const isActive = (to) => {
+    if (to === '/') {
+      return location.pathname === '/' && !location.hash;
     }
 
-    if (image.startsWith('/')) {
-      return `${api.defaults.baseURL?.replace(/\/api\/?$/, '') || ''}${image}`;
-    }
-
-    return image;
+    return location.pathname === '/' &&
+      location.hash === to.replace('/', '');
   };
 
   return (
-    <div dir="rtl" className="bg-[#fafbf8] overflow-hidden">
+    <div
+      dir="rtl"
+      className="min-h-screen flex flex-col bg-[#fafbf8] text-[#193b2b]"
+    >
 
-      {/* Hero Section */}
-      <section className="max-w-7xl mx-auto px-3 sm:px-6 pt-4 sm:pt-7">
+      {/* Announcement */}
+      <div className="bg-[#173d2b] text-white text-center py-2 px-3 text-[11px] sm:text-xs">
+        <FontAwesomeIcon
+          icon={faLeaf}
+          className="ml-2 text-[#c3d5a5]"
+        />
+        VERDA — اجعل الطبيعة جزءاً من حياتك
+      </div>
 
-        <div className="relative min-h-[390px] sm:min-h-[510px] rounded-[25px] sm:rounded-[35px] overflow-hidden bg-[#173d2b] shadow-sm">
+      {/* Header */}
+      <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-[#e9eee7]">
 
-          <img
-            src="https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?auto=format&fit=crop&w=2000&q=85"
-            alt="VERDA Landscape and Gardens"
-            className="absolute inset-0 w-full h-full object-cover"
-          />
+        <div className="max-w-7xl mx-auto px-3 sm:px-6">
 
-          <div className="absolute inset-0 bg-gradient-to-l from-[#102e20]/95 via-[#173d2b]/65 to-[#173d2b]/10" />
+          <div className="min-h-[68px] sm:min-h-[82px] flex items-center justify-between gap-2 sm:gap-3">
 
-          <div className="relative z-10 flex items-center min-h-[390px] sm:min-h-[510px] px-6 sm:px-12 lg:px-20">
-
-            <div className="max-w-xl text-white">
-
-              <div className="flex items-center gap-2 mb-5">
-                <span className="w-8 h-[1px] bg-[#c4d4a4]" />
-                <span className="text-[#d6e4bd] text-xs sm:text-sm font-bold tracking-wider">
-                  VERDA LANDSCAPE & GARDENS
-                </span>
-              </div>
-
-              <h1 className="text-4xl sm:text-6xl lg:text-7xl font-black leading-tight mb-5">
-                الطبيعة أجمل
-                <br />
-                <span className="text-[#c7d9a7]">
-                  في تفاصيل حياتك
-                </span>
-              </h1>
-
-              <p className="text-sm sm:text-lg text-white/85 leading-8 mb-8 max-w-md">
-                اكتشف عالم النباتات وتنسيق الحدائق،
-                واختر لمكانك لمسة طبيعية تعيش معاك كل يوم.
-              </p>
-
-              <div className="flex flex-wrap gap-3">
-
-                <button
-                  onClick={() => scrollToSection('products')}
-                  className="flex items-center justify-center gap-3 bg-[#c4d49e] hover:bg-[#d4e1b7] text-[#173d2b] px-7 py-3.5 rounded-full font-black text-sm transition shadow-lg"
-                >
-                  اكتشف المنتجات
-                  <FontAwesomeIcon icon={faArrowLeft} />
-                </button>
-
-                <button
-                  onClick={() => scrollToSection('design')}
-                  className="flex items-center justify-center gap-2 border border-white/60 hover:bg-white/10 text-white px-7 py-3.5 rounded-full font-bold text-sm transition"
-                >
-                  <FontAwesomeIcon icon={faPalette} />
-                  خدمات التصميم
-                </button>
-
-              </div>
-            </div>
-          </div>
-
-          <div className="absolute bottom-5 left-6 sm:left-10 text-white/70 text-[10px] tracking-[3px]">
-            LIVE GREEN · LIVE BETTER
-          </div>
-        </div>
-      </section>
-
-      {/* Products Section */}
-      <section
-        id="products"
-        className="max-w-7xl mx-auto px-3 sm:px-6 pt-12 sm:pt-16 pb-8 scroll-mt-32"
-      >
-
-        {/* Section Heading */}
-        <div className="flex items-end justify-between gap-3 mb-6">
-
-          <div>
-            <span className="text-[#78966c] text-[10px] sm:text-xs font-black tracking-widest">
-              OUR COLLECTION
-            </span>
-
-            <h2 className="text-2xl sm:text-4xl font-black text-[#193b2b] mt-2">
-              {searchTerm
-                ? 'نتائج البحث'
-                : selectedCategory
-                  ? selectedCategoryName
-                  : 'اكتشف مجموعتنا'}
-            </h2>
-
-            <p className="text-gray-500 text-xs sm:text-sm mt-2">
-              {loading
-                ? 'جاري تحميل المنتجات...'
-                : `${filteredProducts.length} منتج متاح`}
-            </p>
-          </div>
-
-          {selectedCategory && (
-            <button
-              type="button"
-              onClick={clearCategory}
-              className="flex items-center gap-2 text-xs font-bold text-red-600 bg-red-50 px-3 py-2 rounded-full"
+            {/* Logo */}
+            <Link
+              to="/"
+              className="flex items-center shrink-0"
+              aria-label="VERDA الرئيسية"
             >
-              إلغاء الفلتر
-              <FontAwesomeIcon icon={faXmark} />
-            </button>
-          )}
+              {!logoError ? (
+                <img
+                  src="/logo-verda.png"
+                  alt="VERDA Landscape & Gardens"
+                  className="h-12 sm:h-16 w-auto max-w-[125px] sm:max-w-[190px] object-contain"
+                  onError={() => setLogoError(true)}
+                />
+              ) : (
+                <span className="text-2xl sm:text-3xl font-black tracking-widest text-[#173d2b]">
+                  VERDA
+                </span>
+              )}
+            </Link>
 
-          {searchTerm && (
-            <button
-              type="button"
-              onClick={() => navigate('/#products')}
-              className="flex items-center gap-2 text-xs font-bold text-red-600 bg-red-50 px-3 py-2 rounded-full"
-            >
-              مسح البحث
-              <FontAwesomeIcon icon={faXmark} />
-            </button>
-          )}
-
-        </div>
-
-        {/* Categories - Compact Horizontal List */}
-        {!searchTerm && categories.length > 0 && (
-          <div className="mb-7">
-
-            <div className="flex items-center gap-2 overflow-x-auto pb-3 scrollbar-hide">
-
-              <button
-                type="button"
-                onClick={clearCategory}
-                className={`shrink-0 px-5 py-2.5 rounded-full text-xs font-bold transition ${
-                  !selectedCategory
-                    ? 'bg-[#173d2b] text-white'
-                    : 'bg-white text-[#526456] border border-[#e8eee5]'
-                }`}
-              >
-                كل المنتجات
-              </button>
-
-              {flatCategories.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => handleCategoryClick(item.id)}
-                  className={`shrink-0 flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-bold transition ${
-                    selectedCategory === item.id
-                      ? 'bg-[#173d2b] text-white'
-                      : 'bg-white text-[#526456] border border-[#e8eee5] hover:border-[#78966c]'
+            {/* Desktop Navigation */}
+            <nav className="hidden lg:flex items-center gap-7">
+              {navItems.map((item) => (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  className={`text-sm font-bold transition-colors ${
+                    isActive(item.to)
+                      ? 'text-[#4d794b]'
+                      : 'text-[#526456] hover:text-[#4d794b]'
                   }`}
                 >
-                  <FontAwesomeIcon
-                    icon={item.isChild ? faPlantWilt : faLeaf}
-                    className="text-[11px]"
-                  />
-                  {item.nameAr}
-                </button>
+                  {item.label}
+                </Link>
               ))}
+            </nav>
 
-            </div>
-          </div>
-        )}
+            {/* Search Desktop */}
+            <form
+              onSubmit={handleSearch}
+              className="hidden md:block flex-1 max-w-[330px]"
+            >
+              <div className="relative">
+                <input
+                  type="search"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="ابحث عن نباتك المفضل..."
+                  className="w-full bg-[#f5f7f2] border border-[#edf0e9] rounded-full py-3 pr-11 pl-4 text-sm outline-none focus:border-[#78966c] focus:ring-2 focus:ring-[#78966c]/10 transition"
+                />
 
-        {/* Products Grid */}
-        {loading ? (
-
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6">
-            {[1, 2, 3, 4, 5, 6, 8, 9].map((i) => (
-              <div
-                key={i}
-                className="bg-white rounded-2xl p-2 animate-pulse"
-              >
-                <div className="aspect-square bg-gray-100 rounded-xl" />
-                <div className="h-4 bg-gray-100 rounded mt-4" />
-                <div className="h-4 w-1/2 bg-gray-100 rounded mt-3" />
-                <div className="h-9 bg-gray-100 rounded-lg mt-4" />
+                <button
+                  type="submit"
+                  aria-label="بحث"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-[#55734e]"
+                >
+                  <FontAwesomeIcon icon={faMagnifyingGlass} />
+                </button>
               </div>
-            ))}
-          </div>
+            </form>
 
-        ) : filteredProducts.length === 0 ? (
+            {/* Header Actions */}
+            <div className="flex items-center gap-2 sm:gap-4 shrink-0">
 
-          <div className="bg-white rounded-3xl border border-[#edf0e9] text-center py-16 px-5">
+              {/* Account */}
+              <Link
+                to={user ? '/profile' : '/login'}
+                aria-label="حسابي"
+                title="حسابي"
+                className="hidden sm:flex flex-col items-center gap-1 text-[#34533c] hover:text-[#78966c] transition"
+              >
+                <FontAwesomeIcon icon={faUser} className="text-lg" />
+                <span className="text-[10px] font-bold">حسابي</span>
+              </Link>
 
-            <div className="w-16 h-16 bg-[#f2f5ef] text-[#78966c] rounded-full flex items-center justify-center mx-auto mb-5">
-              <FontAwesomeIcon
-                icon={faMagnifyingGlass}
-                className="text-2xl"
-              />
-            </div>
+              {/* WhatsApp */}
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="تواصل معنا عبر واتساب"
+                title="واتساب"
+                className="w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center rounded-xl bg-[#e9fbee] text-[#25D366] hover:bg-[#25D366] hover:text-white transition"
+              >
+                <FontAwesomeIcon
+                  icon={faWhatsapp}
+                  className="text-xl sm:text-2xl"
+                />
+              </a>
 
-            <h3 className="text-xl font-black text-[#193b2b]">
-              لا توجد منتجات حالياً
-            </h3>
+              {/* Cart */}
+              <Link
+                to="/cart"
+                aria-label="سلة المشتريات"
+                title="السلة"
+                className="relative flex flex-col items-center gap-1 text-[#34533c] hover:text-[#78966c] transition"
+              >
+                <FontAwesomeIcon
+                  icon={faCartShopping}
+                  className="text-xl"
+                />
 
-            <p className="text-gray-500 text-sm mt-2">
-              جرب البحث بكلمة أخرى أو اختر قسماً مختلفاً.
-            </p>
+                <span className="hidden sm:block text-[10px] font-bold">
+                  السلة
+                </span>
 
-            {(searchTerm || selectedCategory) && (
+                {cartCount > 0 && (
+                  <span className="absolute -top-2 -right-3 min-w-5 h-5 px-1 bg-[#b6c98e] text-[#193b2b] text-[10px] font-black rounded-full flex items-center justify-center">
+                    {cartCount}
+                  </span>
+                )}
+              </Link>
+
+              {/* Admin Dashboard */}
+              {isAdmin && (
+                <Link
+                  to="/admin"
+                  className="hidden md:flex items-center gap-2 bg-[#173d2b] text-white px-4 py-2.5 rounded-full text-xs font-bold hover:bg-[#315b3d] transition"
+                >
+                  <FontAwesomeIcon icon={faGear} />
+                  لوحة التحكم
+                </Link>
+              )}
+
+              {/* Login / Logout */}
+              {user ? (
+                <button
+                  onClick={logout}
+                  aria-label="تسجيل الخروج"
+                  className="hidden sm:flex items-center gap-2 text-xs font-bold text-gray-500 hover:text-red-600 transition"
+                >
+                  <FontAwesomeIcon icon={faRightFromBracket} />
+                  خروج
+                </button>
+              ) : (
+                <Link
+                  to="/login"
+                  className="hidden sm:flex items-center gap-2 bg-[#173d2b] text-white px-4 py-2.5 rounded-full text-xs font-bold hover:bg-[#315b3d] transition"
+                >
+                  <FontAwesomeIcon icon={faUser} />
+                  دخول
+                </Link>
+              )}
+
+              {/* Mobile / Tablet Menu Button */}
               <button
                 type="button"
-                onClick={() => {
-                  setSelectedCategory(null);
-                  navigate('/');
-                }}
-                className="mt-6 bg-[#173d2b] text-white px-6 py-3 rounded-full text-sm font-bold"
+                onClick={() => setMobileMenu(!mobileMenu)}
+                aria-label={mobileMenu ? 'إغلاق القائمة' : 'فتح القائمة'}
+                aria-expanded={mobileMenu}
+                className="lg:hidden w-9 h-9 rounded-full bg-[#f2f5ef] text-[#23452f] flex items-center justify-center shrink-0"
               >
-                عرض كل المنتجات
+                <FontAwesomeIcon
+                  icon={mobileMenu ? faXmark : faBars}
+                />
               </button>
-            )}
-
-          </div>
-
-        ) : (
-
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6">
-
-            {filteredProducts.map((p) => (
-
-              <article
-                key={p.id}
-                className="bg-white rounded-2xl sm:rounded-3xl overflow-hidden border border-[#edf0e9] hover:shadow-xl transition duration-300 group"
-              >
-
-                {/* Product Image */}
-                <Link
-                  to={`/product/${p.id}`}
-                  className="block relative aspect-square bg-[#f1f5ed] overflow-hidden"
-                >
-                  <img
-                    src={getProductImage(p)}
-                    alt={p.nameAr || p.name || 'منتج VERDA'}
-                    loading="lazy"
-                    className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
-                    onError={(e) => {
-                      e.currentTarget.src =
-                        'https://placehold.co/600x600/f1f5ed/52734d?text=VERDA';
-                    }}
-                  />
-
-                  {p.hasActiveDiscount && (
-                    <span className="absolute top-2 right-2 bg-[#a94d3d] text-white text-[10px] px-3 py-1 rounded-full font-bold">
-                      عرض خاص
-                    </span>
-                  )}
-
-                  <span className="absolute bottom-2 left-2 bg-white/90 backdrop-blur-sm text-[#55734e] w-8 h-8 rounded-full flex items-center justify-center">
-                    <FontAwesomeIcon icon={faLeaf} />
-                  </span>
-                </Link>
-
-                {/* Product Details */}
-                <div className="p-3 sm:p-4">
-
-                  <p className="text-[#91a087] text-[9px] sm:text-[10px] font-bold mb-2 truncate">
-                    {p.categoryNameAr || 'VERDA COLLECTION'}
-                  </p>
-
-                  <Link to={`/product/${p.id}`}>
-                    <h3 className="font-black text-[#193b2b] text-xs sm:text-base truncate mb-3 hover:text-[#78966c] transition">
-                      {p.nameAr || p.name}
-                    </h3>
-                  </Link>
-
-                  <div className="flex flex-wrap items-center gap-1 mb-3">
-
-                    <span className="text-[#315c3b] font-black text-sm sm:text-lg">
-                      {Number(p.effectivePrice || 0).toLocaleString('ar-EG')}
-                    </span>
-
-                    <span className="text-[#315c3b] text-[10px] sm:text-xs font-bold">
-                      ج.م
-                    </span>
-
-                    {p.hasActiveDiscount && (
-                      <span className="text-gray-400 text-[10px] line-through mr-1">
-                        {Number(p.basePrice || 0).toLocaleString('ar-EG')}
-                      </span>
-                    )}
-
-                  </div>
-
-                  <button
-                    disabled={addingId !== null}
-                    onClick={() => handleAddToCart(p.id)}
-                    className="w-full flex items-center justify-center gap-2 bg-[#173d2b] hover:bg-[#315c3b] disabled:opacity-50 text-white py-2.5 sm:py-3 rounded-xl sm:rounded-full font-bold text-[11px] sm:text-sm transition"
-                  >
-                    {addingId === p.id ? (
-                      'جاري الإضافة...'
-                    ) : (
-                      <>
-                        <FontAwesomeIcon icon={faCartShopping} />
-                        أضف للسلة
-                      </>
-                    )}
-                  </button>
-
-                </div>
-              </article>
-
-            ))}
-
-          </div>
-        )}
-
-      </section>
-
-      {/* Design Section */}
-      <section
-        id="design"
-        className="max-w-7xl mx-auto px-3 sm:px-6 py-10 sm:py-16 scroll-mt-32"
-      >
-
-        <div className="relative rounded-[25px] sm:rounded-[35px] overflow-hidden bg-[#173d2b]">
-
-          <div className="grid md:grid-cols-2">
-
-            <div className="p-7 sm:p-12 lg:p-16 flex flex-col justify-center">
-
-              <span className="text-[#c4d49e] text-xs font-bold tracking-widest">
-                LANDSCAPE DESIGN
-              </span>
-
-              <h2 className="text-3xl sm:text-5xl font-black text-white leading-tight mt-4">
-                مساحتك تستحق
-                <br />
-                <span className="text-[#c4d49e]">
-                  لمسة من الطبيعة
-                </span>
-              </h2>
-
-              <p className="text-white/75 text-sm sm:text-base leading-8 mt-5 max-w-lg">
-                من البلكونة الصغيرة إلى الحديقة الكبيرة،
-                نساعدك في تحويل مساحتك إلى مكان مليء بالحياة والجمال.
-              </p>
-
-              <button
-                onClick={() => navigate('/design')}
-                className="mt-7 flex items-center justify-center gap-3 bg-[#c4d49e] hover:bg-[#d4e1b7] text-[#173d2b] px-7 py-3.5 rounded-full font-black text-sm w-fit transition"
-              >
-                اطلب تصميمك الآن
-                <FontAwesomeIcon icon={faArrowLeft} />
-              </button>
-
             </div>
+          </div>
 
-            <div className="relative min-h-[240px] sm:min-h-[380px]">
-
-              <img
-                src="https://images.unsplash.com/photo-1416879595882-3373a0480b5b?auto=format&fit=crop&w=1000&q=85"
-                alt="VERDA Garden Design"
-                loading="lazy"
-                className="absolute inset-0 w-full h-full object-cover"
+          {/* Mobile Search */}
+          <form
+            onSubmit={handleSearch}
+            className="md:hidden pb-3"
+          >
+            <div className="relative">
+              <input
+                type="search"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="ابحث عن نباتك المفضل..."
+                className="w-full bg-[#f5f7f2] border border-[#edf0e9] rounded-full py-3 pr-11 pl-4 text-xs outline-none focus:border-[#78966c] transition"
               />
 
-              <div className="absolute inset-0 bg-gradient-to-l from-[#173d2b]/40 to-transparent" />
-
+              <button
+                type="submit"
+                aria-label="بحث"
+                className="absolute right-4 top-1/2 -translate-y-1/2 text-[#55734e]"
+              >
+                <FontAwesomeIcon icon={faMagnifyingGlass} />
+              </button>
             </div>
-
-          </div>
+          </form>
 
         </div>
 
-      </section>
+        {/* Mobile / Tablet Menu Dropdown */}
+        {mobileMenu && (
+          <div className="lg:hidden bg-white border-t border-gray-100 px-4 py-3 shadow-lg space-y-1">
 
-      {/* Trust Features - Compact */}
-      <section className="max-w-7xl mx-auto px-3 sm:px-6 pb-12">
+            {navItems.map((item) => (
+              <Link
+                key={item.to}
+                to={item.to}
+                onClick={() => setMobileMenu(false)}
+                className={`flex items-center gap-3 p-3 rounded-xl text-sm font-bold transition ${
+                  isActive(item.to)
+                    ? 'bg-[#f3f6ef] text-[#557c4d]'
+                    : 'text-[#34533c] hover:bg-[#f3f6ef]'
+                }`}
+              >
+                <FontAwesomeIcon icon={item.icon} className="w-5" />
+                {item.label}
+              </Link>
+            ))}
 
-        <div className="grid grid-cols-3 gap-3 sm:gap-6">
+            <Link
+              to={user ? '/profile' : '/login'}
+              onClick={() => setMobileMenu(false)}
+              className="flex items-center gap-3 p-3 rounded-xl text-sm font-bold text-[#34533c] hover:bg-[#f3f6ef]"
+            >
+              <FontAwesomeIcon icon={faUser} className="w-5" />
+              حسابي
+            </Link>
 
-          <div className="text-center py-5 px-2">
-            <div className="text-[#78966c] text-2xl sm:text-3xl mb-3">
-              <FontAwesomeIcon icon={faSeedling} />
+            {isAdmin && (
+              <Link
+                to="/admin"
+                onClick={() => setMobileMenu(false)}
+                className="flex items-center gap-3 p-3 rounded-xl text-sm font-bold text-[#34533c] hover:bg-[#f3f6ef]"
+              >
+                <FontAwesomeIcon icon={faGear} className="w-5" />
+                لوحة التحكم
+              </Link>
+            )}
+
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-3 p-3 rounded-xl text-sm font-bold text-[#25D366] hover:bg-green-50"
+            >
+              <FontAwesomeIcon icon={faWhatsapp} className="w-5 text-lg" />
+              تواصل معنا عبر واتساب
+            </a>
+
+            {user ? (
+              <button
+                onClick={logout}
+                className="w-full flex items-center gap-3 p-3 rounded-xl text-sm font-bold text-red-600 hover:bg-red-50"
+              >
+                <FontAwesomeIcon icon={faRightFromBracket} className="w-5" />
+                تسجيل الخروج
+              </button>
+            ) : (
+              <Link
+                to="/login"
+                onClick={() => setMobileMenu(false)}
+                className="flex items-center gap-3 p-3 rounded-xl text-sm font-bold text-[#34533c] hover:bg-[#f3f6ef]"
+              >
+                <FontAwesomeIcon icon={faUser} className="w-5" />
+                تسجيل الدخول
+              </Link>
+            )}
+          </div>
+        )}
+      </header>
+
+      {/* Page Content */}
+      <main className="flex-1 pb-20 sm:pb-0">
+        <Outlet />
+      </main>
+
+      {/* Footer */}
+      <footer
+        id="contact"
+        className="bg-[#173d2b] text-white mt-10"
+      >
+        <div className="max-w-7xl mx-auto px-5 py-10">
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
+
+            {/* Footer Logo */}
+            <div>
+              {!logoError ? (
+                <img
+                  src="/logo-verda.png"
+                  alt="VERDA"
+                  className="h-16 w-auto max-w-[190px] object-contain object-right brightness-0 invert mb-4"
+                  onError={() => setLogoError(true)}
+                />
+              ) : (
+                <h2 className="text-3xl font-black tracking-widest text-white mb-4">
+                  VERDA
+                </h2>
+              )}
+
+              <p className="text-sm text-white/70 leading-8 max-w-md">
+                VERDA — نضيف لمسة من الطبيعة والجمال إلى مساحتك.
+                اكتشف مجموعتنا من النباتات وحلول تنسيق الحدائق.
+              </p>
             </div>
-            <h3 className="font-black text-[#193b2b] text-[11px] sm:text-sm">
-              نباتات مختارة
-            </h3>
-            <p className="hidden sm:block text-gray-500 text-xs mt-2">
-              جودة نهتم بها
-            </p>
+
+            {/* Contact */}
+            <div>
+              <h3 className="font-bold text-lg mb-4">
+                تواصل معنا
+              </h3>
+
+              <div className="space-y-4 text-sm text-white/80">
+
+                <a
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-3 hover:text-[#25D366] transition"
+                >
+                  <FontAwesomeIcon
+                    icon={faWhatsapp}
+                    className="text-[#25D366] text-lg"
+                  />
+                  <span>تواصل معنا عبر واتساب</span>
+                </a>
+
+                <p className="flex items-center gap-3">
+                  <FontAwesomeIcon
+                    icon={faPhone}
+                    className="text-[#c3d5a5]"
+                  />
+                  <span>0100 000 0000</span>
+                </p>
+
+                <p className="flex items-center gap-3">
+                  <FontAwesomeIcon
+                    icon={faMagnifyingGlass}
+                    className="text-[#c3d5a5]"
+                  />
+                  <Link
+                    to="/#products"
+                    className="hover:text-white"
+                  >
+                    اكتشف منتجاتنا
+                  </Link>
+                </p>
+
+                <p className="flex items-center gap-3">
+                  <FontAwesomeIcon
+                    icon={faPalette}
+                    className="text-[#c3d5a5]"
+                  />
+                  <Link
+                    to="/#design"
+                    className="hover:text-white"
+                  >
+                    خدمات التصميم والتنسيق
+                  </Link>
+                </p>
+              </div>
+            </div>
           </div>
 
-          <div className="text-center py-5 px-2 border-x border-[#e8eee5]">
-            <div className="text-[#78966c] text-2xl sm:text-3xl mb-3">
-              <FontAwesomeIcon icon={faTruckFast} />
-            </div>
-            <h3 className="font-black text-[#193b2b] text-[11px] sm:text-sm">
-              توصيل آمن
-            </h3>
-            <p className="hidden sm:block text-gray-500 text-xs mt-2">
-              حتى باب منزلك
-            </p>
+          <div className="border-t border-white/10 mt-8 pt-5 text-center text-[11px] text-white/50">
+            © {new Date().getFullYear()} VERDA — جميع الحقوق محفوظة
           </div>
-
-          <div className="text-center py-5 px-2">
-            <div className="text-[#78966c] text-2xl sm:text-3xl mb-3">
-              <FontAwesomeIcon icon={faGem} />
-            </div>
-            <h3 className="font-black text-[#193b2b] text-[11px] sm:text-sm">
-              جودة مميزة
-            </h3>
-            <p className="hidden sm:block text-gray-500 text-xs mt-2">
-              تجربة VERDA
-            </p>
-          </div>
-
         </div>
+      </footer>
 
-      </section>
+      {/* Mobile Bottom Navigation */}
+      <nav className="sm:hidden fixed bottom-0 inset-x-0 z-50 bg-white border-t border-[#e9eee7] shadow-[0_-5px_20px_rgba(0,0,0,0.06)]">
+        <div className="grid grid-cols-4 h-[65px]">
+
+          {navItems.map((item) => (
+            <Link
+              key={item.to}
+              to={item.to}
+              className={`flex flex-col items-center justify-center gap-1 transition ${
+                isActive(item.to)
+                  ? 'text-[#557c4d]'
+                  : 'text-gray-400'
+              }`}
+            >
+              <FontAwesomeIcon
+                icon={item.icon}
+                className="text-lg"
+              />
+              <span className="text-[10px] font-bold">
+                {item.label}
+              </span>
+            </Link>
+          ))}
+        </div>
+      </nav>
 
     </div>
   );
