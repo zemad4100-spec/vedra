@@ -1,7 +1,10 @@
+
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
+
 import StoreLayout from './layouts/StoreLayout';
 import AdminLayout from './layouts/AdminLayout';
+
 import StoreHome from './pages/StoreHome';
 import ProductDetails from './pages/ProductDetails';
 import Cart from './pages/Cart';
@@ -9,6 +12,7 @@ import Checkout from './pages/Checkout';
 import MyOrders from './pages/MyOrders';
 import OrderDetails from './pages/OrderDetails';
 import DesignRequest from './pages/DesignRequest';
+
 import AdminDashboard from './pages/AdminDashboard';
 import AdminOrders from './pages/AdminOrders';
 import AdminOrderDetails from './pages/AdminOrderDetails';
@@ -23,16 +27,23 @@ import AdminReports from './pages/AdminReports';
 import AdminUsers from './pages/AdminUsers';
 import AdminCustomers from './pages/AdminCustomers';
 import POSPage from './pages/POSPage';
-import Login from './pages/Login';
 
-// ✅ استيراد زرار الواتساب
+import Login from './pages/Login';
 import WhatsAppButton from './components/WhatsAppButton';
+
+// Font Awesome Test
+import TestIcons from './TestIcons';
 
 function RequireAuth({ children, roles }) {
   const token = localStorage.getItem('accessToken');
   const user = JSON.parse(localStorage.getItem('user') || '{}');
+
   if (!token) return <Navigate to="/login" replace />;
-  if (roles && !roles.includes(user.role)) return <Navigate to="/" replace />;
+
+  if (roles && !roles.includes(user.role)) {
+    return <Navigate to="/" replace />;
+  }
+
   return children;
 }
 
@@ -71,6 +82,10 @@ function App() {
       />
 
       <Routes>
+        {/* اختبار Font Awesome */}
+        <Route path="/test-icons" element={<TestIcons />} />
+
+        {/* تسجيل الدخول */}
         <Route path="/login" element={<Login />} />
 
         {/* المتجر */}
@@ -110,7 +125,7 @@ function App() {
         </Route>
       </Routes>
 
-      {/* ✅ إضافة زرار الواتساب ليظهر في كل الصفحات */}
+      {/* زر الواتساب في كل الصفحات */}
       <WhatsAppButton />
     </BrowserRouter>
   );
