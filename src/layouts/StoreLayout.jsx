@@ -2,6 +2,25 @@
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import { cartService } from '../services/cartService';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import {
+  faBars,
+  faXmark,
+  faLeaf,
+  faMagnifyingGlass,
+  faUser,
+  faCartShopping,
+  faGear,
+  faHouse,
+  faStar,
+  faPalette,
+  faBagShopping,
+  faArrowLeft,
+  faRightFromBracket,
+  faPhone,
+  faEnvelope,
+  faLocationDot
+} from '@fortawesome/free-solid-svg-icons';
 
 export default function StoreLayout() {
   const [user, setUser] = useState(null);
@@ -107,9 +126,12 @@ export default function StoreLayout() {
     <Link
       to={to}
       onClick={() => setMobileMenu(false)}
-      className="flex items-center gap-3 p-3 rounded-xl text-gray-700 hover:bg-green-50 hover:text-green-800 font-bold text-sm"
+      className="flex items-center gap-3 p-3 rounded-xl text-gray-700 hover:bg-green-50 hover:text-green-800 font-bold text-sm transition"
     >
-      <span className="text-xl">{icon}</span>
+      <FontAwesomeIcon
+        icon={icon}
+        className="w-5 text-lg text-green-700"
+      />
       {label}
     </Link>
   );
@@ -117,25 +139,34 @@ export default function StoreLayout() {
   return (
     <div dir="rtl" className="min-h-screen flex flex-col bg-[#f7faf7]">
 
+      {/* Top Announcement */}
       <div className="bg-[#082e1d] text-white text-center py-2 px-3 text-xs sm:text-sm font-semibold">
-        🌿 توصيل آمن لجميع نباتاتك — أضف لمسة خضراء لحياتك
+        <FontAwesomeIcon icon={faLeaf} className="text-green-400 ml-2" />
+        توصيل آمن لجميع نباتاتك — أضف لمسة خضراء لحياتك
       </div>
 
+      {/* Header */}
       <header className="bg-[#0a3824] sticky top-0 z-50 shadow-lg">
         <div className="max-w-7xl mx-auto px-3 sm:px-5 py-3">
           <div className="flex items-center justify-between gap-3">
 
+            {/* Mobile Menu Button */}
             <button
               type="button"
               onClick={() => setMobileMenu(!mobileMenu)}
-              className="md:hidden w-10 h-10 rounded-xl bg-white/10 text-white text-xl flex items-center justify-center shrink-0"
+              className="md:hidden w-10 h-10 rounded-xl bg-white/10 text-white text-xl flex items-center justify-center shrink-0 hover:bg-white/20 transition"
               aria-label="القائمة"
             >
-              {mobileMenu ? '✕' : '☰'}
+              <FontAwesomeIcon icon={mobileMenu ? faXmark : faBars} />
             </button>
 
+            {/* Logo */}
             <Link to="/" className="flex items-center gap-2 shrink-0">
-              <span className="text-3xl sm:text-4xl">🌿</span>
+              <FontAwesomeIcon
+                icon={faLeaf}
+                className="text-3xl sm:text-4xl text-green-400"
+              />
+
               <div>
                 <h1 className="text-2xl sm:text-3xl font-black text-white">
                   Verda
@@ -146,6 +177,7 @@ export default function StoreLayout() {
               </div>
             </Link>
 
+            {/* Desktop Search */}
             <form
               onSubmit={handleSearch}
               className="hidden md:block flex-1 max-w-xl"
@@ -163,38 +195,42 @@ export default function StoreLayout() {
                   <button
                     type="button"
                     onClick={clearSearch}
-                    className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
+                    className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-red-500"
                     aria-label="مسح البحث"
                   >
-                    ✕
+                    <FontAwesomeIcon icon={faXmark} />
                   </button>
                 )}
 
                 <button
                   type="submit"
-                  className="absolute right-4 top-1/2 -translate-y-1/2"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-green-800 hover:text-green-600"
                   aria-label="بحث"
                 >
-                  🔍
+                  <FontAwesomeIcon icon={faMagnifyingGlass} />
                 </button>
               </div>
             </form>
 
+            {/* Header Actions */}
             <div className="flex items-center gap-3 sm:gap-5 text-white">
 
               <Link
                 to={user ? '/profile' : '/login'}
-                className="hidden sm:flex flex-col items-center text-xs gap-1"
+                className="hidden sm:flex flex-col items-center text-xs gap-1 hover:text-green-300 transition"
               >
-                <span className="text-xl">👤</span>
+                <FontAwesomeIcon icon={faUser} className="text-xl" />
                 <span>حسابي</span>
               </Link>
 
               <Link
                 to="/cart"
-                className="relative flex flex-col items-center gap-1"
+                className="relative flex flex-col items-center gap-1 hover:text-green-300 transition"
               >
-                <span className="text-2xl">🛒</span>
+                <FontAwesomeIcon
+                  icon={faCartShopping}
+                  className="text-2xl"
+                />
                 <span className="hidden sm:block text-xs">السلة</span>
 
                 {cartCount > 0 && (
@@ -209,28 +245,32 @@ export default function StoreLayout() {
                   to="/admin"
                   className="hidden md:flex items-center gap-2 bg-yellow-400 hover:bg-yellow-300 text-green-950 px-4 py-2 rounded-xl font-black text-sm transition"
                 >
-                  ⚙️ لوحة التحكم
+                  <FontAwesomeIcon icon={faGear} />
+                  لوحة التحكم
                 </Link>
               )}
 
               {user ? (
                 <button
                   onClick={logout}
-                  className="hidden sm:block bg-white/10 hover:bg-red-500 px-3 py-2 rounded-lg text-xs transition"
+                  className="hidden sm:flex items-center gap-2 bg-white/10 hover:bg-red-500 px-3 py-2 rounded-lg text-xs transition"
                 >
+                  <FontAwesomeIcon icon={faRightFromBracket} />
                   خروج
                 </button>
               ) : (
                 <Link
                   to="/login"
-                  className="bg-white/10 hover:bg-white/20 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold"
+                  className="flex items-center gap-2 bg-white/10 hover:bg-white/20 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition"
                 >
+                  <FontAwesomeIcon icon={faUser} />
                   دخول
                 </Link>
               )}
             </div>
           </div>
 
+          {/* Mobile Search */}
           <form onSubmit={handleSearch} className="md:hidden mt-3">
             <div className="relative">
               <input
@@ -245,48 +285,71 @@ export default function StoreLayout() {
                 <button
                   type="button"
                   onClick={clearSearch}
-                  className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+                  className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-red-500"
                   aria-label="مسح البحث"
                 >
-                  ✕
+                  <FontAwesomeIcon icon={faXmark} />
                 </button>
               )}
 
               <button
                 type="submit"
-                className="absolute right-3 top-1/2 -translate-y-1/2"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-green-800"
                 aria-label="بحث"
               >
-                🔍
+                <FontAwesomeIcon icon={faMagnifyingGlass} />
               </button>
             </div>
           </form>
         </div>
 
+        {/* Desktop Navigation */}
         <nav className="hidden md:block bg-[#116b3b]">
           <div className="max-w-7xl mx-auto px-4 flex items-center gap-2 py-2">
-            <Link to="/" className="text-white px-4 py-2 rounded-lg hover:bg-white/10 font-bold text-sm">
-              🏠 الرئيسية
+
+            <Link
+              to="/"
+              className="text-white px-4 py-2 rounded-lg hover:bg-white/10 font-bold text-sm transition flex items-center gap-2"
+            >
+              <FontAwesomeIcon icon={faHouse} />
+              الرئيسية
             </Link>
-            <Link to="/#products" className="text-white px-4 py-2 rounded-lg hover:bg-white/10 font-bold text-sm">
-              🛒 تسوق الآن
+
+            <Link
+              to="/#products"
+              className="text-white px-4 py-2 rounded-lg hover:bg-white/10 font-bold text-sm transition flex items-center gap-2"
+            >
+              <FontAwesomeIcon icon={faCartShopping} />
+              تسوق الآن
             </Link>
-            <Link to="/#best-sellers" className="text-white px-4 py-2 rounded-lg hover:bg-white/10 font-bold text-sm">
-              ⭐ الأكثر مبيعاً
+
+            <Link
+              to="/#best-sellers"
+              className="text-white px-4 py-2 rounded-lg hover:bg-white/10 font-bold text-sm transition flex items-center gap-2"
+            >
+              <FontAwesomeIcon icon={faStar} />
+              الأكثر مبيعاً
             </Link>
-            <Link to="/#design" className="text-white px-4 py-2 rounded-lg hover:bg-white/10 font-bold text-sm">
-              🎨 صمم الآن
+
+            <Link
+              to="/#design"
+              className="text-white px-4 py-2 rounded-lg hover:bg-white/10 font-bold text-sm transition flex items-center gap-2"
+            >
+              <FontAwesomeIcon icon={faPalette} />
+              صمم الآن
             </Link>
           </div>
         </nav>
 
+        {/* Mobile Navigation */}
         {mobileMenu && (
           <div className="md:hidden bg-white border-t border-green-100 shadow-xl p-4 space-y-2">
-            {menuLink('/', 'الرئيسية', '🏠')}
-            {menuLink('/#products', 'الأقسام والمنتجات', '🛒')}
-            {menuLink('/#best-sellers', 'الأكثر مبيعاً', '⭐')}
-            {menuLink('/#design', 'صمم الآن', '🎨')}
-            {menuLink('/cart', 'سلة المشتريات', '🛍️')}
+
+            {menuLink('/', 'الرئيسية', faHouse)}
+            {menuLink('/#products', 'الأقسام والمنتجات', faCartShopping)}
+            {menuLink('/#best-sellers', 'الأكثر مبيعاً', faStar)}
+            {menuLink('/#design', 'صمم الآن', faPalette)}
+            {menuLink('/cart', 'سلة المشتريات', faBagShopping)}
 
             {isAdmin && (
               <Link
@@ -294,34 +357,43 @@ export default function StoreLayout() {
                 onClick={() => setMobileMenu(false)}
                 className="flex items-center justify-between bg-[#0a3824] text-white p-4 rounded-xl font-black shadow-md"
               >
-                <span>⚙️ لوحة تحكم الإدارة</span>
-                <span>←</span>
+                <span className="flex items-center gap-3">
+                  <FontAwesomeIcon icon={faGear} />
+                  لوحة تحكم الإدارة
+                </span>
+
+                <FontAwesomeIcon icon={faArrowLeft} />
               </Link>
             )}
 
             {user && (
               <button
                 onClick={logout}
-                className="w-full text-right p-3 text-red-600 font-bold bg-red-50 rounded-xl"
+                className="w-full text-right flex items-center gap-3 p-3 text-red-600 font-bold bg-red-50 rounded-xl"
               >
-                🚪 تسجيل الخروج
+                <FontAwesomeIcon icon={faRightFromBracket} />
+                تسجيل الخروج
               </button>
             )}
           </div>
         )}
       </header>
 
+      {/* Page Content */}
       <main className="flex-1">
         <Outlet />
       </main>
 
+      {/* Footer */}
       <footer className="bg-[#082e1d] text-gray-300 mt-12">
         <div className="max-w-7xl mx-auto px-5 py-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
 
           <div>
-            <h3 className="text-3xl font-black text-white mb-3">
-              🌿 Verda
+            <h3 className="text-3xl font-black text-white mb-3 flex items-center gap-2">
+              <FontAwesomeIcon icon={faLeaf} className="text-green-400" />
+              Verda
             </h3>
+
             <p className="text-sm leading-7">
               مساحتك الخضراء تبدأ من هنا. نباتات مختارة بعناية وأفكار تلهمك تضيف لمسة طبيعية لكل مكان.
             </p>
@@ -329,28 +401,58 @@ export default function StoreLayout() {
 
           <div>
             <h4 className="text-white font-bold mb-4">روابط سريعة</h4>
+
             <div className="space-y-3 flex flex-col text-sm">
-              <Link to="/" className="hover:text-green-400">الرئيسية</Link>
-              <Link to="/#products" className="hover:text-green-400">تسوق النباتات</Link>
-              <Link to="/#design" className="hover:text-green-400">تصميم المساحات</Link>
+              <Link to="/" className="hover:text-green-400 transition">
+                الرئيسية
+              </Link>
+
+              <Link to="/#products" className="hover:text-green-400 transition">
+                تسوق النباتات
+              </Link>
+
+              <Link to="/#design" className="hover:text-green-400 transition">
+                تصميم المساحات
+              </Link>
             </div>
           </div>
 
           <div>
             <h4 className="text-white font-bold mb-4">خدمة العملاء</h4>
+
             <div className="space-y-3 flex flex-col text-sm">
-              <a href="#" className="hover:text-green-400">سياسة الشحن</a>
-              <a href="#" className="hover:text-green-400">الاستبدال والاسترجاع</a>
-              <a href="#" className="hover:text-green-400">الأسئلة الشائعة</a>
+              <a href="#" className="hover:text-green-400 transition">
+                سياسة الشحن
+              </a>
+
+              <a href="#" className="hover:text-green-400 transition">
+                الاستبدال والاسترجاع
+              </a>
+
+              <a href="#" className="hover:text-green-400 transition">
+                الأسئلة الشائعة
+              </a>
             </div>
           </div>
 
           <div>
             <h4 className="text-white font-bold mb-4">تواصل معنا</h4>
+
             <div className="space-y-3 text-sm">
-              <p>📞 0100 000 0000</p>
-              <p>✉️ hello@verda.example</p>
-              <p>📍 القاهرة، مصر</p>
+              <p className="flex items-center gap-2">
+                <FontAwesomeIcon icon={faPhone} className="text-green-400" />
+                0100 000 0000
+              </p>
+
+              <p className="flex items-center gap-2">
+                <FontAwesomeIcon icon={faEnvelope} className="text-green-400" />
+                hello@verda.example
+              </p>
+
+              <p className="flex items-center gap-2">
+                <FontAwesomeIcon icon={faLocationDot} className="text-green-400" />
+                القاهرة، مصر
+              </p>
             </div>
           </div>
         </div>

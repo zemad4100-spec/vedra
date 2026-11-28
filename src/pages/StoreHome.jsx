@@ -1,6 +1,22 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import {
+  faLeaf,
+  faSeedling,
+  faTruckFast,
+  faGem,
+  faPalette,
+  faCartShopping,
+  faStar,
+  faMagnifyingGlass,
+  faXmark,
+  faShoppingBag,
+  faArrowLeft,
+  faPlantWilt
+} from '@fortawesome/free-solid-svg-icons';
+
 import api from '../services/api';
 import { showSuccess, showError } from '../utils/toast';
 
@@ -139,7 +155,6 @@ export default function StoreHome() {
     });
   }, [products, searchTerm, selectedCategory, selectedCategoryNames]);
 
-  // عرض كل المنتجات بدون اقتصار على أول 8
   const displayedProducts = filteredProducts;
 
   const scrollToSection = (id) => {
@@ -197,7 +212,6 @@ export default function StoreHome() {
 
         const totalPages = Number(firstData?.totalPages || 1);
 
-        // تحميل باقي الصفحات عند وجود منتجات إضافية
         if (totalPages > 1) {
           const pageRequests = [];
 
@@ -257,7 +271,7 @@ export default function StoreHome() {
       });
 
       if (res.data.success) {
-        showSuccess('تمت الإضافة للسلة بنجاح 🛒');
+        showSuccess('تمت الإضافة للسلة بنجاح');
         window.dispatchEvent(new Event('cart-updated'));
       } else {
         showError(res.data.message || 'فشل الإضافة للسلة');
@@ -272,24 +286,25 @@ export default function StoreHome() {
     }
   };
 
+  // مميزات Verda
   const features = [
     {
-      icon: '🌱',
+      icon: faSeedling,
       title: 'نباتات طبيعية 100%',
       description: 'نباتات مختارة بعناية من أفضل المشاتل.'
     },
     {
-      icon: '🚚',
+      icon: faTruckFast,
       title: 'توصيل آمن وسريع',
       description: 'نوصل نباتاتك بأمان حتى باب المنزل.'
     },
     {
-      icon: '💎',
+      icon: faGem,
       title: 'جودة مضمونة',
       description: 'نهتم بجودة كل منتج نقدمه لك.'
     },
     {
-      icon: '🎨',
+      icon: faPalette,
       title: 'تصميم المساحات',
       description: 'نساعدك في تصميم مساحتك الخضراء.'
     }
@@ -336,8 +351,9 @@ export default function StoreHome() {
           <div className="relative z-10 flex items-center min-h-[340px] sm:min-h-[430px] px-6 sm:px-12 lg:px-20">
             <div className="max-w-xl text-white">
 
-              <span className="inline-block bg-green-400 text-green-950 px-4 py-2 rounded-full text-xs sm:text-sm font-black mb-5">
-                🌿 أهلاً بك في عالم Verda
+              <span className="inline-flex items-center gap-2 bg-green-400 text-green-950 px-4 py-2 rounded-full text-xs sm:text-sm font-black mb-5">
+                <FontAwesomeIcon icon={faLeaf} />
+                أهلاً بك في عالم Verda
               </span>
 
               <h1 className="text-5xl sm:text-7xl font-black mb-4">
@@ -356,16 +372,18 @@ export default function StoreHome() {
               <div className="flex flex-wrap gap-3">
                 <button
                   onClick={() => scrollToSection('products')}
-                  className="bg-yellow-400 hover:bg-yellow-300 text-green-950 px-7 py-3.5 rounded-xl font-black shadow-lg transition"
+                  className="flex items-center gap-2 bg-yellow-400 hover:bg-yellow-300 text-green-950 px-7 py-3.5 rounded-xl font-black shadow-lg transition"
                 >
-                  🛒 تسوق الآن
+                  <FontAwesomeIcon icon={faCartShopping} />
+                  تسوق الآن
                 </button>
 
                 <button
                   onClick={() => scrollToSection('design')}
-                  className="border border-white/60 hover:bg-white/10 text-white px-7 py-3.5 rounded-xl font-bold transition"
+                  className="flex items-center gap-2 border border-white/60 hover:bg-white/10 text-white px-7 py-3.5 rounded-xl font-bold transition"
                 >
-                  🎨 صمم الآن
+                  <FontAwesomeIcon icon={faPalette} />
+                  صمم الآن
                 </button>
               </div>
             </div>
@@ -388,13 +406,14 @@ export default function StoreHome() {
           <button
             type="button"
             onClick={clearCategory}
-            className={`rounded-xl px-5 py-3 font-black text-sm transition ${
+            className={`flex items-center gap-2 rounded-xl px-5 py-3 font-black text-sm transition ${
               !selectedCategory
                 ? 'bg-[#0a3824] text-white shadow-lg'
                 : 'bg-white text-[#0a3824] border border-green-100 hover:border-green-400'
             }`}
           >
-            🌿 كل المنتجات
+            <FontAwesomeIcon icon={faLeaf} />
+            كل المنتجات
           </button>
         </div>
 
@@ -417,9 +436,10 @@ export default function StoreHome() {
                       : 'bg-white text-[#0a3824] border border-green-100 hover:shadow-lg hover:border-green-400'
                 }`}
               >
-                <span className="text-3xl">
-                  {item.isChild ? '🪴' : '🌿'}
-                </span>
+                <FontAwesomeIcon
+                  icon={item.isChild ? faPlantWilt : faLeaf}
+                  className="text-3xl"
+                />
 
                 <span className="font-black text-xs sm:text-sm text-center">
                   {item.nameAr}
@@ -458,8 +478,8 @@ export default function StoreHome() {
               key={index}
               className="bg-white p-4 sm:p-6 rounded-2xl border border-green-100 text-center hover:shadow-lg transition"
             >
-              <div className="w-14 h-14 sm:w-16 sm:h-16 mx-auto bg-green-50 rounded-2xl flex items-center justify-center text-3xl mb-4">
-                {item.icon}
+              <div className="w-14 h-14 sm:w-16 sm:h-16 mx-auto bg-green-50 rounded-2xl flex items-center justify-center text-3xl text-green-700 mb-4">
+                <FontAwesomeIcon icon={item.icon} />
               </div>
 
               <h3 className="font-black text-[#0a3824] text-sm sm:text-base mb-2">
@@ -497,7 +517,12 @@ export default function StoreHome() {
                 ? `نتائج البحث عن: ${rawSearchTerm}`
                 : selectedCategory
                   ? selectedCategoryName
-                  : '⭐ جميع المنتجات'}
+                  : (
+                    <>
+                      <FontAwesomeIcon icon={faStar} className="text-yellow-500 ml-2" />
+                      جميع المنتجات
+                    </>
+                  )}
             </h2>
 
             <p className="text-gray-500 text-xs mt-2">
@@ -513,9 +538,10 @@ export default function StoreHome() {
               <button
                 type="button"
                 onClick={clearCategory}
-                className="bg-red-50 text-red-600 px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap"
+                className="flex items-center gap-2 bg-red-50 text-red-600 px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap"
               >
-                كل الأقسام ✕
+                كل الأقسام
+                <FontAwesomeIcon icon={faXmark} />
               </button>
             )}
 
@@ -523,9 +549,10 @@ export default function StoreHome() {
               <button
                 type="button"
                 onClick={() => navigate('/#products')}
-                className="bg-red-50 text-red-600 px-3 sm:px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap"
+                className="flex items-center gap-2 bg-red-50 text-red-600 px-3 sm:px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap"
               >
-                مسح البحث ✕
+                مسح البحث
+                <FontAwesomeIcon icon={faXmark} />
               </button>
             )}
           </div>
@@ -544,7 +571,10 @@ export default function StoreHome() {
             </div>
           ) : displayedProducts.length === 0 ? (
             <div className="text-center py-16">
-              <div className="text-5xl mb-4">🔍</div>
+              <FontAwesomeIcon
+                icon={faMagnifyingGlass}
+                className="text-5xl text-gray-300 mb-4"
+              />
 
               <h3 className="text-xl font-black text-gray-700">
                 {searchTerm
@@ -567,8 +597,9 @@ export default function StoreHome() {
                     setSelectedCategory(null);
                     navigate('/');
                   }}
-                  className="inline-block mt-5 bg-green-700 text-white px-6 py-3 rounded-xl font-bold"
+                  className="inline-flex items-center gap-2 mt-5 bg-green-700 text-white px-6 py-3 rounded-xl font-bold"
                 >
+                  <FontAwesomeIcon icon={faLeaf} />
                   عرض جميع المنتجات
                 </button>
               )}
@@ -614,7 +645,11 @@ export default function StoreHome() {
                       <span className="text-green-700 font-black text-sm sm:text-lg">
                         {Number(p.effectivePrice || 0).toLocaleString('ar-EG')} ج.م
                       </span>
-                      <span className="text-yellow-500 text-xs">🌿</span>
+
+                      <FontAwesomeIcon
+                        icon={faLeaf}
+                        className="text-green-500 text-sm"
+                      />
                     </div>
 
                     {p.hasActiveDiscount && (
@@ -626,9 +661,16 @@ export default function StoreHome() {
                     <button
                       disabled={addingId !== null}
                       onClick={() => handleAddToCart(p.id)}
-                      className="w-full bg-[#116b3b] hover:bg-[#0a3824] disabled:opacity-50 text-white py-2.5 rounded-xl font-bold text-xs sm:text-sm transition"
+                      className="w-full flex items-center justify-center gap-2 bg-[#116b3b] hover:bg-[#0a3824] disabled:opacity-50 text-white py-2.5 rounded-xl font-bold text-xs sm:text-sm transition"
                     >
-                      {addingId === p.id ? 'جاري الإضافة...' : '🛒 أضف للسلة'}
+                      {addingId === p.id ? (
+                        'جاري الإضافة...'
+                      ) : (
+                        <>
+                          <FontAwesomeIcon icon={faCartShopping} />
+                          أضف للسلة
+                        </>
+                      )}
                     </button>
                   </div>
                 </div>
@@ -650,7 +692,8 @@ export default function StoreHome() {
             </span>
 
             <h2 className="text-2xl sm:text-4xl font-black text-white mt-2">
-              صمم مساحتك الخضراء 🌿
+              صمم مساحتك الخضراء
+              <FontAwesomeIcon icon={faLeaf} className="text-green-400 mr-2" />
             </h2>
 
             <p className="text-green-100 text-sm mt-3">
@@ -684,9 +727,10 @@ export default function StoreHome() {
           <div className="text-center mt-8">
             <button
               onClick={() => navigate('/design')}
-              className="bg-yellow-400 hover:bg-yellow-300 text-green-950 px-8 py-3.5 rounded-xl font-black transition shadow-lg"
+              className="flex items-center justify-center gap-2 mx-auto bg-yellow-400 hover:bg-yellow-300 text-green-950 px-8 py-3.5 rounded-xl font-black transition shadow-lg"
             >
-              اطلب تصميم مساحتك الآن ←
+              اطلب تصميم مساحتك الآن
+              <FontAwesomeIcon icon={faArrowLeft} />
             </button>
           </div>
         </div>
@@ -696,8 +740,9 @@ export default function StoreHome() {
       <section className="max-w-7xl mx-auto px-3 sm:px-5 pb-12">
         <div className="bg-green-100 rounded-3xl p-6 sm:p-10 flex flex-col sm:flex-row items-center justify-between gap-5">
           <div>
-            <h2 className="text-xl sm:text-3xl font-black text-[#0a3824]">
-              ابدأ رحلتك مع الطبيعة 🌱
+            <h2 className="text-xl sm:text-3xl font-black text-[#0a3824] flex items-center gap-2">
+              ابدأ رحلتك مع الطبيعة
+              <FontAwesomeIcon icon={faSeedling} className="text-green-700" />
             </h2>
 
             <p className="text-gray-600 mt-2 text-sm">
@@ -707,8 +752,9 @@ export default function StoreHome() {
 
           <button
             onClick={() => scrollToSection('products')}
-            className="bg-[#116b3b] hover:bg-[#0a3824] text-white px-8 py-3 rounded-xl font-bold transition whitespace-nowrap"
+            className="flex items-center gap-2 bg-[#116b3b] hover:bg-[#0a3824] text-white px-8 py-3 rounded-xl font-bold transition whitespace-nowrap"
           >
+            <FontAwesomeIcon icon={faCartShopping} />
             تسوق الآن
           </button>
         </div>
