@@ -29,7 +29,6 @@ import AdminCustomers from './pages/AdminCustomers';
 import POSPage from './pages/POSPage';
 
 import Login from './pages/Login';
-import WhatsAppButton from './components/WhatsAppButton';
 
 // Font Awesome Test
 import TestIcons from './TestIcons';
@@ -125,8 +124,6 @@ function App() {
         </Route>
       </Routes>
 
-      {/* زر الواتساب في كل الصفحات */}
-      <WhatsAppButton />
     </BrowserRouter>
   );
 }
