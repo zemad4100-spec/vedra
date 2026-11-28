@@ -108,6 +108,7 @@ export default function StoreLayout() {
     localStorage.clear();
     setUser(null);
     setCartCount(0);
+    setMobileMenu(false);
     navigate('/login');
   };
 
@@ -127,15 +128,15 @@ export default function StoreLayout() {
       location.hash === to.replace('/', '');
   };
 
-  // VERDA Logo - Extra Large
+  // Logo
   const Logo = ({ footer = false }) => (
     <img
       src={logoVerda}
       alt="VERDA - Landscape & Gardens"
       className={`object-contain ${
         footer
-          ? 'w-[400px] sm:w-[500px] max-h-48'
-          : 'w-[320px] sm:w-[420px] max-h-[150px]'
+          ? 'w-auto h-20 sm:h-24 max-w-[220px]'
+          : 'w-auto h-12 sm:h-16 max-w-[135px] sm:max-w-[175px]'
       }`}
     />
   );
@@ -147,17 +148,17 @@ export default function StoreLayout() {
     >
 
       {/* Announcement */}
-      <div className="bg-[#173d2b] text-white text-center py-2 px-3 text-[11px] sm:text-xs">
+      <div className="bg-[#173d2b] text-white text-center py-2 px-3 text-[10px] sm:text-xs">
         <FontAwesomeIcon icon={faLeaf} className="ml-2 text-[#c3d5a5]" />
         VERDA — اجعل الطبيعة جزءاً من حياتك
       </div>
 
       {/* Header */}
-      <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-[#e9eee7]">
+      <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-[#e9eee7] shadow-sm">
 
         <div className="max-w-7xl mx-auto px-3 sm:px-6">
 
-          <div className="min-h-[120px] sm:min-h-[140px] flex items-center justify-between gap-2 sm:gap-3">
+          <div className="min-h-[76px] sm:min-h-[88px] flex items-center justify-between gap-3">
 
             {/* Logo */}
             <Link to="/" className="flex items-center shrink-0">
@@ -165,12 +166,12 @@ export default function StoreLayout() {
             </Link>
 
             {/* Desktop Navigation */}
-            <nav className="hidden lg:flex items-center gap-7">
+            <nav className="hidden lg:flex items-center gap-5 xl:gap-7">
               {navItems.map((item) => (
                 <Link
                   key={item.to}
                   to={item.to}
-                  className={`text-sm font-bold transition-colors ${
+                  className={`text-sm font-bold whitespace-nowrap transition-colors ${
                     isActive(item.to)
                       ? 'text-[#4d794b]'
                       : 'text-[#526456] hover:text-[#4d794b]'
@@ -184,7 +185,7 @@ export default function StoreLayout() {
             {/* Search Desktop */}
             <form
               onSubmit={handleSearch}
-              className="hidden md:block flex-1 max-w-[330px]"
+              className="hidden md:block flex-1 max-w-[280px] xl:max-w-[330px]"
             >
               <div className="relative">
                 <input
@@ -192,7 +193,7 @@ export default function StoreLayout() {
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="ابحث عن نباتك المفضل..."
-                  className="w-full bg-[#f5f7f2] border border-[#edf0e9] rounded-full py-3 pr-11 pl-4 text-sm outline-none focus:border-[#78966c] focus:ring-2 focus:ring-[#78966c]/10 transition"
+                  className="w-full bg-[#f5f7f2] border border-[#edf0e9] rounded-full py-2.5 pr-10 pl-4 text-xs sm:text-sm outline-none focus:border-[#78966c] focus:ring-2 focus:ring-[#78966c]/10 transition"
                 />
 
                 <button
@@ -206,7 +207,7 @@ export default function StoreLayout() {
             </form>
 
             {/* Header Actions */}
-            <div className="flex items-center gap-2 sm:gap-4 shrink-0">
+            <div className="flex items-center gap-3 sm:gap-5 shrink-0">
 
               {/* Account */}
               <Link
@@ -241,7 +242,7 @@ export default function StoreLayout() {
               {isAdmin && (
                 <Link
                   to="/admin"
-                  className="hidden md:flex items-center gap-2 bg-[#173d2b] text-white px-4 py-2.5 rounded-full text-xs font-bold hover:bg-[#315b3d] transition"
+                  className="hidden md:flex items-center gap-2 bg-[#173d2b] text-white px-3 xl:px-4 py-2.5 rounded-full text-xs font-bold hover:bg-[#315b3d] transition whitespace-nowrap"
                 >
                   <FontAwesomeIcon icon={faGear} />
                   لوحة التحكم
@@ -261,14 +262,14 @@ export default function StoreLayout() {
               ) : (
                 <Link
                   to="/login"
-                  className="hidden sm:flex items-center gap-2 bg-[#173d2b] text-white px-4 py-2.5 rounded-full text-xs font-bold hover:bg-[#315b3d] transition"
+                  className="hidden sm:flex items-center gap-2 bg-[#173d2b] text-white px-3 xl:px-4 py-2.5 rounded-full text-xs font-bold hover:bg-[#315b3d] transition whitespace-nowrap"
                 >
                   <FontAwesomeIcon icon={faUser} />
                   دخول
                 </Link>
               )}
 
-              {/* Mobile / Tablet Menu */}
+              {/* Mobile Menu */}
               <button
                 type="button"
                 onClick={() => setMobileMenu(!mobileMenu)}
@@ -277,6 +278,7 @@ export default function StoreLayout() {
               >
                 <FontAwesomeIcon icon={mobileMenu ? faXmark : faBars} />
               </button>
+
             </div>
           </div>
 
@@ -288,7 +290,7 @@ export default function StoreLayout() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="ابحث عن نباتك المفضل..."
-                className="w-full bg-[#f5f7f2] border border-[#edf0e9] rounded-full py-3 pr-11 pl-4 text-xs outline-none focus:border-[#78966c] transition"
+                className="w-full bg-[#f5f7f2] border border-[#edf0e9] rounded-full py-2.5 pr-10 pl-4 text-xs outline-none focus:border-[#78966c] transition"
               />
 
               <button
@@ -300,9 +302,10 @@ export default function StoreLayout() {
               </button>
             </div>
           </form>
+
         </div>
 
-        {/* Mobile / Tablet Menu Dropdown */}
+        {/* Mobile / Tablet Menu */}
         {mobileMenu && (
           <div className="lg:hidden bg-white border-t border-gray-100 px-4 py-3 shadow-lg space-y-1">
 
@@ -347,6 +350,7 @@ export default function StoreLayout() {
                 تسجيل الخروج
               </button>
             )}
+
           </div>
         )}
       </header>
