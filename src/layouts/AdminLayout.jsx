@@ -26,22 +26,30 @@ import {
 import { faWhatsapp } from '@fortawesome/free-brands-svg-icons';
 import api from '../services/api';
 
-// ضع رقم واتساب الدعم الفني هنا بكود الدولة بدون +
 const WHATSAPP_NUMBER = '201133109768';
 
 export default function AdminLayout() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const [sidebarOpen, setSidebarOpen] = useState(window.innerWidth >= 1024);
+  const [sidebarOpen, setSidebarOpen] = useState(
+    typeof window !== 'undefined' && window.innerWidth >= 1024
+  );
   const [newOrdersCount, setNewOrdersCount] = useState(0);
+  const [logoError, setLogoError] = useState(false);
 
-  const user = JSON.parse(localStorage.getItem('user') || '{}');
+  let user = {};
+  try {
+    user = JSON.parse(localStorage.getItem('user') || '{}');
+  } catch {
+    user = {};
+  }
 
   useEffect(() => {
     const fetchNewOrders = async () => {
       try {
         const res = await api.get('/admin/orders/new-count');
+
         if (res.data.success) {
           setNewOrdersCount(res.data.data);
         }
@@ -90,6 +98,8 @@ export default function AdminLayout() {
     { path: '/admin/users', label: 'المستخدمين', icon: faUserGear }
   ];
 
+  const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}`;
+
   return (
     <div dir="rtl" className="min-h-screen flex bg-[#f4f7f6] overflow-hidden relative">
 
@@ -111,15 +121,21 @@ export default function AdminLayout() {
       >
 
         {/* Logo */}
-        <div className="p-4 sm:p-5 flex flex-col items-center justify-center border-b border-[#1a4a34]">
-          <img
-            src="/logo-verda.png"
-            alt="Verda Logo"
-            className="w-36 h-20 object-contain"
-            onError={(e) => {
-              e.currentTarget.style.display = 'none';
-            }}
-          />
+        <div className="p-4 sm:p-5 flex flex-col items-center justify-center border-b border-[#1a4a34] min-h-[112px]">
+          {!logoError ? (
+            <img
+              src="/logo-verda.png"
+              alt="Verda Logo"
+              className="w-36 h-20 object-contain"
+              onError={() => setLogoError(true)}
+            />
+          ) : (
+            <div className="h-20 flex items-center justify-center">
+              <span className="text-3xl font-black tracking-widest text-white">
+                VERDA
+              </span>
+            </div>
+          )}
 
           <p className="text-[10px] text-[#4ade80] tracking-widest font-bold mt-1">
             ERP SYSTEM
@@ -162,23 +178,19 @@ export default function AdminLayout() {
         {/* Sidebar Bottom */}
         <div className="p-4 border-t border-[#1a4a34] space-y-3 shrink-0">
 
-          {/* WhatsApp Icon Button */}
           <a
-            href={`https://wa.me/${WHATSAPP_NUMBER}`}
+            href={whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
             title="تواصل عبر واتساب"
             aria-label="تواصل عبر واتساب"
-            className={`mx-auto flex items-center justify-center rounded-full bg-[#25D366] text-white hover:bg-[#1ebe5d] shadow-lg shadow-green-950/30 transition-all duration-300 hover:scale-110 ${
-              sidebarOpen ? 'w-full h-12 rounded-xl gap-3' : 'w-12 h-12'
+            className={`mx-auto flex items-center justify-center rounded-xl bg-[#25D366] text-white hover:bg-[#1ebe5d] shadow-lg transition-all duration-300 hover:scale-105 ${
+              sidebarOpen ? 'w-full h-11 gap-3' : 'w-11 h-11 rounded-full'
             }`}
           >
-            <FontAwesomeIcon icon={faWhatsapp} className="text-3xl" />
-
+            <FontAwesomeIcon icon={faWhatsapp} className="text-2xl" />
             {sidebarOpen && (
-              <span className="font-black text-sm">
-                تواصل واتساب
-              </span>
+              <span className="font-bold text-sm">تواصل واتساب</span>
             )}
           </a>
 
@@ -200,10 +212,10 @@ export default function AdminLayout() {
         {/* Header */}
         <header className="bg-white shadow-sm px-3 sm:px-4 py-3 flex justify-between items-center shrink-0 border-b border-gray-100">
 
-          <div className="flex items-center gap-2 sm:gap-4">
+          <div className="flex items-center gap-2 sm:gap-4 min-w-0">
             <button
               onClick={() => setSidebarOpen(!sidebarOpen)}
-              className="text-xl text-gray-700 hover:text-[#15803d] transition w-9 h-9 flex items-center justify-center"
+              className="text-xl text-gray-700 hover:text-[#15803d] transition w-9 h-9 flex items-center justify-center shrink-0"
               aria-label="فتح القائمة"
             >
               <FontAwesomeIcon
@@ -225,11 +237,24 @@ export default function AdminLayout() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-4">
+          <div className="flex items-center gap-2 sm:gap-4 shrink-0">
 
-            {/* Header Actions - Small and side by side */}
-            <div className="flex items-center gap-2">
+            {/* Header Actions */}
+            <div className="flex items-center gap-1.5 sm:gap-2">
 
+              {/* WhatsApp */}
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                title="تواصل عبر واتساب"
+                aria-label="تواصل عبر واتساب"
+                className="w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center rounded-xl bg-[#e9fbee] text-[#25D366] hover:bg-[#25D366] hover:text-white transition"
+              >
+                <FontAwesomeIcon icon={faWhatsapp} className="text-xl sm:text-2xl" />
+              </a>
+
+              {/* Store */}
               <Link
                 to="/"
                 title="المتجر"
@@ -239,6 +264,7 @@ export default function AdminLayout() {
                 <FontAwesomeIcon icon={faStore} className="text-base sm:text-lg" />
               </Link>
 
+              {/* Notifications */}
               <Link
                 to="/admin/orders"
                 title="الطلبات الجديدة"
@@ -253,7 +279,6 @@ export default function AdminLayout() {
                   </span>
                 )}
               </Link>
-
             </div>
 
             {/* User */}
@@ -262,9 +287,7 @@ export default function AdminLayout() {
                 <p className="text-sm font-bold text-gray-800">
                   {user.fullName || 'Admin'}
                 </p>
-                <p className="text-xs text-gray-500">
-                  مدير النظام
-                </p>
+                <p className="text-xs text-gray-500">مدير النظام</p>
               </div>
 
               <div className="w-9 h-9 sm:w-10 sm:h-10 bg-[#15803d] text-white rounded-full flex items-center justify-center font-bold text-lg shadow-sm">
