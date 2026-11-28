@@ -3,7 +3,6 @@ import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import { cartService } from '../services/cartService';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import logo from '../assets/logo-verda.png';
 
 import {
   faMagnifyingGlass,
@@ -127,19 +126,28 @@ export default function StoreLayout() {
       location.hash === to.replace('/', '');
   };
 
-  const Logo = ({ footer = false }) => {
-    return (
-      <img
-        src={logo}
-        alt="VERDA Landscape & Gardens"
-        className={
+  // Logo: لا يحتاج إلى صورة خارجية
+  const Logo = ({ footer = false }) => (
+    <div className="flex flex-col leading-none">
+      <span
+        className={`font-black tracking-[0.18em] ${
           footer
-            ? 'h-16 w-auto max-w-[190px] object-contain object-right brightness-0 invert'
-            : 'h-12 sm:h-16 w-auto max-w-[150px] sm:max-w-[190px] object-contain'
-        }
-      />
-    );
-  };
+            ? 'text-3xl text-white'
+            : 'text-2xl sm:text-3xl text-[#173d2b]'
+        }`}
+      >
+        VERDA
+      </span>
+
+      <span
+        className={`mt-1 text-[8px] sm:text-[9px] font-semibold tracking-[0.12em] ${
+          footer ? 'text-white/70' : 'text-[#78966c]'
+        }`}
+      >
+        LANDSCAPE & GARDENS
+      </span>
+    </div>
+  );
 
   return (
     <div dir="rtl" className="min-h-screen flex flex-col bg-[#fafbf8] text-[#193b2b]">
