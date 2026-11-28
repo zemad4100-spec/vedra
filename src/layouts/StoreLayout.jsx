@@ -127,15 +127,15 @@ export default function StoreLayout() {
       location.hash === to.replace('/', '');
   };
 
-  // VERDA Logo - Extra Large
+  // VERDA Logo - Larger without increasing header height
   const Logo = ({ footer = false }) => (
     <img
       src={logoVerda}
       alt="VERDA - Landscape & Gardens"
       className={`object-contain ${
         footer
-          ? 'w-72 sm:w-80 max-h-36'
-          : 'w-60 sm:w-72 max-h-28'
+          ? 'w-80 sm:w-[600px] max-h-48'
+          : 'w-[420px] sm:w-[520px] max-h-[150px]'
       }`}
     />
   );
