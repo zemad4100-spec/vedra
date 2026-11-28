@@ -129,16 +129,16 @@ export default function StoreLayout() {
 
   // VERDA Logo - Larger without increasing header height
   const Logo = ({ footer = false }) => (
-    <img
-      src={logoVerda}
-      alt="VERDA - Landscape & Gardens"
-      className={`object-contain ${
-        footer
-          ? 'w-80 sm:w-[600px] max-h-48'
-          : 'w-[420px] sm:w-[520px] max-h-[150px]'
-      }`}
-    />
-  );
+  <img
+    src={logoVerda}
+    alt="VERDA - Landscape & Gardens"
+    className={`object-contain ${
+      footer
+        ? 'w-[600px] sm:w-[700px] max-h-48'
+        : 'w-[520px] sm:w-[620px] max-h-[150px]'
+    }`}
+  />
+);
 
   return (
     <div
