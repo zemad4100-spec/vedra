@@ -127,15 +127,15 @@ export default function StoreLayout() {
       location.hash === to.replace('/', '');
   };
 
-  // VERDA Logo - Enlarged
+  // VERDA Logo - Extra Large
   const Logo = ({ footer = false }) => (
     <img
       src={logoVerda}
       alt="VERDA - Landscape & Gardens"
       className={`object-contain ${
         footer
-          ? 'w-56 sm:w-64 max-h-28'
-          : 'w-48 sm:w-56 max-h-20'
+          ? 'w-72 sm:w-80 max-h-36'
+          : 'w-60 sm:w-72 max-h-28'
       }`}
     />
   );
@@ -157,7 +157,7 @@ export default function StoreLayout() {
 
         <div className="max-w-7xl mx-auto px-3 sm:px-6">
 
-          <div className="min-h-[90px] sm:min-h-[100px] flex items-center justify-between gap-2 sm:gap-3">
+          <div className="min-h-[120px] sm:min-h-[140px] flex items-center justify-between gap-2 sm:gap-3">
 
             {/* Logo */}
             <Link to="/" className="flex items-center shrink-0">
