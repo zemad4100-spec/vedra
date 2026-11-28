@@ -128,7 +128,6 @@ export default function StoreLayout() {
       location.hash === to.replace('/', '');
   };
 
-  // Logo
   const Logo = ({ footer = false }) => (
     <img
       src={logoVerda}
@@ -146,7 +145,6 @@ export default function StoreLayout() {
       dir="rtl"
       className="min-h-screen flex flex-col bg-[#fafbf8] text-[#193b2b]"
     >
-
       {/* Announcement */}
       <div className="bg-[#173d2b] text-white text-center py-2 px-3 text-[10px] sm:text-xs">
         <FontAwesomeIcon icon={faLeaf} className="ml-2 text-[#c3d5a5]" />
@@ -155,9 +153,7 @@ export default function StoreLayout() {
 
       {/* Header */}
       <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-[#e9eee7] shadow-sm">
-
         <div className="max-w-7xl mx-auto px-3 sm:px-6">
-
           <div className="min-h-[76px] sm:min-h-[88px] flex items-center justify-between gap-3">
 
             {/* Logo */}
@@ -209,7 +205,6 @@ export default function StoreLayout() {
             {/* Header Actions */}
             <div className="flex items-center gap-3 sm:gap-5 shrink-0">
 
-              {/* Account */}
               <Link
                 to={user ? '/profile' : '/login'}
                 aria-label="حسابي"
@@ -219,7 +214,6 @@ export default function StoreLayout() {
                 <span className="text-[10px] font-bold">حسابي</span>
               </Link>
 
-              {/* Cart */}
               <Link
                 to="/cart"
                 aria-label="سلة المشتريات"
@@ -238,7 +232,6 @@ export default function StoreLayout() {
                 )}
               </Link>
 
-              {/* Admin */}
               {isAdmin && (
                 <Link
                   to="/admin"
@@ -249,7 +242,6 @@ export default function StoreLayout() {
                 </Link>
               )}
 
-              {/* Login / Logout */}
               {user ? (
                 <button
                   onClick={logout}
@@ -278,7 +270,6 @@ export default function StoreLayout() {
               >
                 <FontAwesomeIcon icon={mobileMenu ? faXmark : faBars} />
               </button>
-
             </div>
           </div>
 
@@ -302,13 +293,11 @@ export default function StoreLayout() {
               </button>
             </div>
           </form>
-
         </div>
 
         {/* Mobile / Tablet Menu */}
         {mobileMenu && (
           <div className="lg:hidden bg-white border-t border-gray-100 px-4 py-3 shadow-lg space-y-1">
-
             {navItems.map((item) => (
               <Link
                 key={item.to}
@@ -350,7 +339,6 @@ export default function StoreLayout() {
                 تسجيل الخروج
               </button>
             )}
-
           </div>
         )}
       </header>
@@ -362,9 +350,7 @@ export default function StoreLayout() {
 
       {/* Footer */}
       <footer id="contact" className="bg-[#173d2b] text-white mt-10">
-
         <div className="max-w-7xl mx-auto px-5 py-10">
-
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
 
             <div>
@@ -382,7 +368,6 @@ export default function StoreLayout() {
               <h3 className="font-bold text-lg mb-4">تواصل معنا</h3>
 
               <div className="space-y-4 text-sm text-white/80">
-
                 <p className="flex items-center gap-3">
                   <FontAwesomeIcon icon={faMagnifyingGlass} className="text-[#c3d5a5]" />
                   <Link to="/#products" className="hover:text-white">
@@ -396,7 +381,6 @@ export default function StoreLayout() {
                     خدمات التصميم والتنسيق
                   </Link>
                 </p>
-
               </div>
             </div>
           </div>
@@ -404,14 +388,12 @@ export default function StoreLayout() {
           <div className="border-t border-white/10 mt-8 pt-5 text-center text-[11px] text-white/50">
             © {new Date().getFullYear()} VERDA — جميع الحقوق محفوظة
           </div>
-
         </div>
       </footer>
 
       {/* Mobile Bottom Navigation */}
       <nav className="sm:hidden fixed bottom-0 inset-x-0 z-50 bg-white border-t border-[#e9eee7] shadow-[0_-5px_20px_rgba(0,0,0,0.06)]">
         <div className="grid grid-cols-4 h-[65px]">
-
           {navItems.map((item) => (
             <Link
               key={item.to}
@@ -428,10 +410,8 @@ export default function StoreLayout() {
               </span>
             </Link>
           ))}
-
         </div>
       </nav>
-
     </div>
   );
 }
