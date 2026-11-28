@@ -223,7 +223,7 @@ export default function StoreLayout() {
             {/* Header Actions */}
             <div className="flex items-center gap-2 sm:gap-4 shrink-0">
 
-              {/* WhatsApp */}
+              {/* WhatsApp - Header Only */}
               <a
                 href={whatsappUrl}
                 target="_blank"
@@ -365,16 +365,6 @@ export default function StoreLayout() {
               </Link>
             )}
 
-            <a
-              href={whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-3 p-3 rounded-xl text-sm font-bold text-[#25D366] hover:bg-green-50"
-            >
-              <FontAwesomeIcon icon={faWhatsapp} className="w-5 text-xl" />
-              تواصل معنا عبر واتساب
-            </a>
-
             {user && (
               <button
                 onClick={logout}
@@ -440,15 +430,6 @@ export default function StoreLayout() {
                   </Link>
                 </p>
 
-                <a
-                  href={whatsappUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 mt-2 bg-[#25D366] hover:bg-[#1ebe5d] text-white px-5 py-3 rounded-full font-bold transition"
-                >
-                  <FontAwesomeIcon icon={faWhatsapp} className="text-xl" />
-                  تواصل معنا الآن
-                </a>
               </div>
             </div>
           </div>
