@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from 'react';
 import api from '../services/api';
+import logo from '../../logo-verda.png.png';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faSackDollar,
@@ -144,7 +145,17 @@ export default function AdminDashboard() {
   }
 
   return (
-    <div dir="rtl" className="space-y-4 sm:space-y-5 pb-6">
+    <div dir="rtl" className="relative isolate space-y-4 sm:space-y-5 pb-6">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-[-1] flex items-center justify-center overflow-hidden"
+      >
+        <img
+          src={logo}
+          alt=""
+          className="w-[min(80vw,900px)] max-h-[85vh] object-contain opacity-[0.045] select-none"
+        />
+      </div>
 
       {/* Welcome Header */}
       <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-gradient-to-l from-[#173d2b] to-[#376b45] p-4 sm:p-6 text-white shadow-sm">
@@ -487,7 +498,6 @@ export default function AdminDashboard() {
         <FontAwesomeIcon icon={faArrowTrendUp} className="text-[#71966b]" />
         <span>VERDA · إدارة متجرك بكل سهولة</span>
       </div>
-
     </div>
   );
 }
