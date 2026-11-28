@@ -3,7 +3,7 @@ import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import { cartService } from '../services/cartService';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import logoVerda from '../assets/logo-verda.png.jpeg';
+import logoVerda from '../assets/logo-verda.png.png';
 
 import {
   faMagnifyingGlass,
@@ -127,18 +127,18 @@ export default function StoreLayout() {
       location.hash === to.replace('/', '');
   };
 
-  // VERDA Logo - Larger without increasing header height
+  // VERDA Logo - Extra Large
   const Logo = ({ footer = false }) => (
-  <img
-    src={logoVerda}
-    alt="VERDA - Landscape & Gardens"
-    className={`object-contain ${
-      footer
-        ? 'w-[600px] sm:w-[700px] max-h-48'
-        : 'w-[520px] sm:w-[620px] max-h-[150px]'
-    }`}
-  />
-);
+    <img
+      src={logoVerda}
+      alt="VERDA - Landscape & Gardens"
+      className={`object-contain ${
+        footer
+          ? 'w-[600px] sm:w-[700px] max-h-48'
+          : 'w-[520px] sm:w-[620px] max-h-[150px]'
+      }`}
+    />
+  );
 
   return (
     <div
