@@ -1,6 +1,20 @@
 
 import { useEffect, useState } from 'react';
 import api from '../services/api';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import {
+  faSackDollar,
+  faCartShopping,
+  faUsers,
+  faBoxOpen,
+  faChartLine,
+  faTrophy,
+  faCalendarDays,
+  faClock,
+  faArrowTrendUp,
+  faLeaf,
+  faSeedling
+} from '@fortawesome/free-solid-svg-icons';
 
 export default function AdminDashboard() {
   const [stats, setStats] = useState(null);
@@ -30,22 +44,6 @@ export default function AdminDashboard() {
     fetchData();
   }, [period]);
 
-  if (loading && !stats) {
-    return (
-      <div className="text-center py-20 text-gray-500">
-        جاري تحميل لوحة التحكم...
-      </div>
-    );
-  }
-
-  if (error && !stats) {
-    return (
-      <div className="text-center py-20 text-red-500 font-bold">
-        {error}
-      </div>
-    );
-  }
-
   const displayStats = stats || {
     totalSales: 0,
     totalOrders: 0,
@@ -55,7 +53,6 @@ export default function AdminDashboard() {
     salesChart: []
   };
 
-  // بيانات الرسم البياني
   const chartData = displayStats.salesChart || [];
 
   const maxSales = Math.max(
@@ -63,418 +60,434 @@ export default function AdminDashboard() {
     1
   );
 
-  // ألوان الأعمدة
+  const formatNumber = (value) =>
+    Number(value || 0).toLocaleString('en-EG', {
+      maximumFractionDigits: 0
+    });
+
+  const periodLabel = {
+    week: 'آخر 7 أيام',
+    month: 'آخر شهر',
+    year: 'آخر سنة'
+  };
+
+  const statCards = [
+    {
+      title: 'المبيعات',
+      value: `${formatNumber(displayStats.totalSales)}`,
+      unit: 'ج.م',
+      icon: faSackDollar,
+      color: 'bg-[#e8f2e8]',
+      iconColor: 'text-[#287447]',
+      valueColor: 'text-[#173d2b]'
+    },
+    {
+      title: 'الطلبات',
+      value: formatNumber(displayStats.totalOrders),
+      unit: 'طلب',
+      icon: faCartShopping,
+      color: 'bg-[#edf1fa]',
+      iconColor: 'text-[#526da9]',
+      valueColor: 'text-[#243b68]'
+    },
+    {
+      title: 'العملاء',
+      value: formatNumber(displayStats.totalCustomers),
+      unit: 'عميل',
+      icon: faUsers,
+      color: 'bg-[#f2edfa]',
+      iconColor: 'text-[#8463ad]',
+      valueColor: 'text-[#594078]'
+    },
+    {
+      title: 'المنتجات',
+      value: formatNumber(displayStats.totalProducts),
+      unit: 'منتج',
+      icon: faBoxOpen,
+      color: 'bg-[#fbf2e5]',
+      iconColor: 'text-[#b17a31]',
+      valueColor: 'text-[#80551d]'
+    }
+  ];
+
   const getBarColor = (sales) => {
     const percentage = (Number(sales) / maxSales) * 100;
 
-    if (percentage >= 75) return '#ef4444';
-    if (percentage >= 40) return '#f59e0b';
-    return '#16a34a';
+    if (percentage >= 75) return '#244f35';
+    if (percentage >= 40) return '#71966b';
+    return '#c4d49e';
   };
 
-  return (
-    <div className="space-y-6">
-
-      {/* Welcome Banner */}
-      <div className="relative rounded-3xl overflow-hidden bg-gradient-to-l from-[#0a2e1f] to-[#15803d] p-8 md:p-12 text-white shadow-lg">
-
-        <div className="absolute inset-0 opacity-20">
-          <img
-            src="https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?auto=format&fit=crop&w=1000&q=80"
-            alt="bg"
-            className="w-full h-full object-cover"
-          />
+  if (loading && !stats) {
+    return (
+      <div dir="rtl" className="min-h-[50vh] flex flex-col items-center justify-center gap-3">
+        <div className="w-12 h-12 rounded-2xl bg-[#eaf0e5] flex items-center justify-center">
+          <FontAwesomeIcon icon={faLeaf} className="text-xl text-[#244f35] animate-pulse" />
         </div>
+        <p className="text-sm text-gray-500">جاري تحميل لوحة التحكم...</p>
+      </div>
+    );
+  }
 
-        <div className="relative z-10 flex flex-col md:flex-row justify-between items-center gap-6">
+  if (error && !stats) {
+    return (
+      <div dir="rtl" className="bg-red-50 border border-red-100 rounded-2xl p-5 text-center">
+        <p className="text-red-600 font-bold">{error}</p>
+        <button
+          onClick={() => setPeriod(period)}
+          className="mt-3 text-sm text-red-700 underline"
+        >
+          حاول مرة أخرى
+        </button>
+      </div>
+    );
+  }
 
-          <div className="text-center md:text-right">
-            <h1 className="text-3xl md:text-4xl font-bold mb-2">
-              مرحباً بك في نظام Verda
+  return (
+    <div dir="rtl" className="space-y-4 sm:space-y-5 pb-6">
+
+      {/* Welcome Header */}
+      <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-gradient-to-l from-[#173d2b] to-[#376b45] p-4 sm:p-6 text-white shadow-sm">
+
+        <div className="absolute -left-8 -top-12 w-36 h-36 rounded-full bg-white/5" />
+        <div className="absolute left-24 -bottom-16 w-40 h-40 rounded-full bg-white/5" />
+
+        <div className="relative flex items-center justify-between gap-3">
+
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 mb-2">
+              <FontAwesomeIcon icon={faSeedling} className="text-[#c4d49e]" />
+              <span className="text-[10px] sm:text-xs text-green-100 tracking-widest font-bold">
+                VERDA ADMIN
+              </span>
+            </div>
+
+            <h1 className="text-xl sm:text-2xl font-bold mb-1">
+              أهلاً بك 👋
             </h1>
 
-            <p className="text-lg text-gray-200">
-              إدارة أذكى .. لعمل أفضل
+            <p className="text-xs sm:text-sm text-green-100">
+              كل تفاصيل متجرك في مكان واحد
             </p>
           </div>
 
-          <div className="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/20 flex flex-col items-center min-w-[200px]">
-
-            <div className="flex items-center gap-2 text-sm font-bold mb-1">
-              <span>📅</span>
-              {new Date().toLocaleDateString('ar-EG', {
-                weekday: 'long',
-                year: 'numeric',
-                month: 'long',
-                day: 'numeric'
-              })}
-            </div>
-
-            <div className="flex items-center gap-2 text-2xl font-bold">
-              <span>🕒</span>
-              {new Date().toLocaleTimeString('ar-EG', {
-                hour: '2-digit',
-                minute: '2-digit'
-              })}
-            </div>
-
+          <div className="shrink-0 w-12 h-12 sm:w-16 sm:h-16 rounded-2xl bg-white/10 border border-white/15 flex items-center justify-center">
+            <FontAwesomeIcon icon={faLeaf} className="text-2xl sm:text-3xl text-[#c4d49e]" />
           </div>
+
+        </div>
+
+        <div className="relative mt-4 pt-3 border-t border-white/15 flex flex-wrap items-center justify-between gap-2 text-[10px] sm:text-xs text-green-100">
+
+          <span className="flex items-center gap-2">
+            <FontAwesomeIcon icon={faCalendarDays} />
+            {new Date().toLocaleDateString('ar-EG', {
+              weekday: 'long',
+              day: 'numeric',
+              month: 'long'
+            })}
+          </span>
+
+          <span className="flex items-center gap-2">
+            <FontAwesomeIcon icon={faClock} />
+            {new Date().toLocaleTimeString('ar-EG', {
+              hour: '2-digit',
+              minute: '2-digit'
+            })}
+          </span>
+
         </div>
       </div>
 
-      {/* Stats Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
-
-        {/* Total Sales */}
-        <div className="bg-[#15803d] text-white rounded-2xl p-5 shadow-sm relative overflow-hidden flex flex-col justify-between">
-
-          <div className="flex justify-between items-start mb-4">
-            <div>
-              <p className="text-sm font-bold text-green-100 mb-1">
-                إجمالي المبيعات
-              </p>
-
-              <h3 className="text-3xl font-bold">
-                {displayStats.totalSales?.toLocaleString()} ج.م
-              </h3>
-            </div>
-
-            <span className="text-3xl bg-white/20 p-2 rounded-xl">
-              💰
-            </span>
-          </div>
-
-          <div className="flex items-center gap-1 text-xs font-bold text-green-300 bg-green-900/30 w-fit px-2 py-1 rounded-lg">
-            <span>⬆</span> 22%+
-          </div>
+      {/* Statistics */}
+      <section>
+        <div className="flex items-center justify-between mb-3 px-1">
+          <h2 className="font-bold text-[#173d2b] text-sm sm:text-base">
+            نظرة عامة
+          </h2>
+          <span className="text-[10px] sm:text-xs text-gray-400">
+            إحصائيات المتجر
+          </span>
         </div>
 
-        {/* Total Orders */}
-        <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 flex flex-col justify-between relative overflow-hidden">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3">
 
-          <div className="flex justify-between items-start mb-4 relative z-10">
-            <div>
-              <p className="text-sm font-bold text-gray-500 mb-1">
-                إجمالي الطلبات
-              </p>
+          {statCards.map((card) => (
+            <div
+              key={card.title}
+              className="bg-white border border-gray-100 rounded-2xl p-3 sm:p-4 shadow-sm min-w-0"
+            >
 
-              <h3 className="text-3xl font-bold text-gray-800">
-                {displayStats.totalOrders}
-              </h3>
-            </div>
+              <div className="flex items-center justify-between gap-1 mb-3">
+                <span className="text-[11px] sm:text-sm font-bold text-gray-500">
+                  {card.title}
+                </span>
 
-            <span className="text-3xl bg-gray-100 p-2 rounded-xl">
-              🛒
-            </span>
-          </div>
-
-          <div className="flex items-center gap-1 text-xs font-bold text-green-600 bg-green-50 w-fit px-2 py-1 rounded-lg relative z-10">
-            <span>⬆</span> 18%+
-          </div>
-
-          <div className="absolute bottom-0 left-0 w-full h-16 bg-gradient-to-t from-green-50 to-transparent"></div>
-        </div>
-
-        {/* Customers */}
-        <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 flex flex-col justify-between relative overflow-hidden">
-
-          <div className="flex justify-between items-start mb-4 relative z-10">
-            <div>
-              <p className="text-sm font-bold text-gray-500 mb-1">
-                العملاء
-              </p>
-
-              <h3 className="text-3xl font-bold text-gray-800">
-                {displayStats.totalCustomers}
-              </h3>
-            </div>
-
-            <span className="text-3xl bg-purple-50 text-purple-600 p-2 rounded-xl">
-              👥
-            </span>
-          </div>
-
-          <div className="flex items-center gap-1 text-xs font-bold text-green-600 bg-green-50 w-fit px-2 py-1 rounded-lg relative z-10">
-            <span>⬆</span> 8%+
-          </div>
-
-          <div className="absolute bottom-0 left-0 w-full h-16 bg-gradient-to-t from-purple-50 to-transparent"></div>
-        </div>
-
-        {/* Products */}
-        <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 flex flex-col justify-between relative overflow-hidden">
-
-          <div className="flex justify-between items-start mb-4 relative z-10">
-            <div>
-              <p className="text-sm font-bold text-gray-500 mb-1">
-                المنتجات
-              </p>
-
-              <h3 className="text-3xl font-bold text-gray-800">
-                {displayStats.totalProducts}
-              </h3>
-            </div>
-
-            <span className="text-3xl bg-blue-50 text-blue-600 p-2 rounded-xl">
-              📦
-            </span>
-          </div>
-
-          <div className="flex items-center gap-1 text-xs font-bold text-green-600 bg-green-50 w-fit px-2 py-1 rounded-lg relative z-10">
-            <span>⬆</span> 12%+
-          </div>
-
-          <div className="absolute bottom-0 left-0 w-full h-16 bg-gradient-to-t from-blue-50 to-transparent"></div>
-        </div>
-
-      </div>
-
-      {/* Charts & Top Products */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-
-        {/* Sales Chart */}
-        <div className="lg:col-span-2 bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
-
-          <div className="flex justify-between items-center mb-6 flex-wrap gap-3">
-
-            <h2 className="text-lg font-bold text-gray-800 flex items-center gap-2">
-              <span>📊</span>
-              مبيعات {
-                period === 'week'
-                  ? 'آخر 7 أيام'
-                  : period === 'month'
-                    ? 'آخر شهر'
-                    : 'آخر سنة'
-              }
-            </h2>
-
-            {/* Period Buttons */}
-            <div className="flex bg-gray-100 rounded-xl p-1">
-
-              <button
-                onClick={() => setPeriod('week')}
-                className={`px-4 py-1 text-sm font-bold rounded-lg transition ${
-                  period === 'week'
-                    ? 'bg-white shadow-sm text-gray-800'
-                    : 'text-gray-500 hover:text-gray-800'
-                }`}
-              >
-                أسبوع
-              </button>
-
-              <button
-                onClick={() => setPeriod('month')}
-                className={`px-4 py-1 text-sm font-bold rounded-lg transition ${
-                  period === 'month'
-                    ? 'bg-white shadow-sm text-gray-800'
-                    : 'text-gray-500 hover:text-gray-800'
-                }`}
-              >
-                شهر
-              </button>
-
-              <button
-                onClick={() => setPeriod('year')}
-                className={`px-4 py-1 text-sm font-bold rounded-lg transition ${
-                  period === 'year'
-                    ? 'bg-white shadow-sm text-gray-800'
-                    : 'text-gray-500 hover:text-gray-800'
-                }`}
-              >
-                سنة
-              </button>
-
-            </div>
-          </div>
-
-          {/* Vertical Bar Chart */}
-          <div className="h-64 w-full relative">
-
-            {chartData.length > 0 ? (
-
-              <div className="h-full flex flex-col">
-
-                {/* Chart Grid */}
-                <div className="flex-1 relative">
-
-                  <div className="absolute inset-0 flex flex-col justify-between pointer-events-none">
-                    {[0, 1, 2, 3].map(i => (
-                      <div
-                        key={i}
-                        className="w-full border-t border-dashed border-gray-100"
-                      />
-                    ))}
-                  </div>
-
-                  {/* Bars - Small Gaps */}
-                  <div className="absolute inset-0 flex items-end justify-center gap-2 px-1">
-
-                    {chartData.map((item, index) => {
-
-                      const sales = Number(item.sales) || 0;
-
-                      const height = (sales / maxSales) * 90;
-
-                      const color = getBarColor(sales);
-
-                      return (
-                        <div
-                          key={index}
-                          className="group relative w-8 sm:w-9 shrink-0 h-full flex flex-col justify-end items-center"
-                        >
-
-                          {/* Tooltip */}
-                          <div className="absolute bottom-full mb-2 z-20 opacity-0 group-hover:opacity-100 transition-all duration-200 pointer-events-none">
-
-                            <div className="bg-gray-900 text-white rounded-xl px-3 py-2 shadow-xl text-center whitespace-nowrap">
-
-                              <p className="text-sm font-bold">
-                                {sales.toLocaleString('ar-EG')} ج.م
-                              </p>
-
-                              <p className="text-xs text-gray-300 mt-1">
-                                {item.date}
-                              </p>
-
-                            </div>
-                          </div>
-
-                          {/* Bar */}
-                          <div
-                            className="w-full rounded-t-md transition-all duration-500 hover:brightness-110 cursor-pointer relative"
-                            style={{
-                              height: `${height}%`,
-                              backgroundColor: color,
-                              minHeight: sales > 0 ? '4px' : '0px'
-                            }}
-                          >
-                            <div className="absolute top-0 left-0 w-full h-1 bg-white/30 rounded-t-md" />
-                          </div>
-
-                        </div>
-                      );
-                    })}
-
-                  </div>
+                <div className={`w-8 h-8 sm:w-10 sm:h-10 rounded-xl ${card.color} flex items-center justify-center shrink-0`}>
+                  <FontAwesomeIcon icon={card.icon} className={`${card.iconColor} text-sm sm:text-lg`} />
                 </div>
-
-                {/* Dates */}
-                <div className="flex justify-center gap-2 mt-3">
-
-                  {chartData.map((item, index) => (
-                    <div
-                      key={index}
-                      className="w-8 sm:w-9 shrink-0 text-center text-[10px] md:text-xs text-gray-400 font-bold truncate"
-                      title={item.date}
-                    >
-                      {item.date}
-                    </div>
-                  ))}
-
-                </div>
-
               </div>
 
-            ) : (
-
-              <div className="h-full flex items-center justify-center text-gray-400 text-sm">
-                لا توجد بيانات مبيعات لهذه الفترة
+              <div className="flex flex-wrap items-baseline gap-1">
+                <span className={`text-xl sm:text-2xl font-extrabold ${card.valueColor} tracking-tight`}>
+                  {card.value}
+                </span>
+                <span className="text-[9px] sm:text-xs text-gray-400 font-medium">
+                  {card.unit}
+                </span>
               </div>
 
-            )}
-
-          </div>
-
-          {/* Chart Legend */}
-          <div className="flex items-center justify-center gap-6 mt-5 text-xs font-bold text-gray-500 flex-wrap">
-
-            <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-red-500"></span>
-              أعلى المبيعات
-            </div>
-
-            <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
-              مبيعات متوسطة
-            </div>
-
-            <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-green-600"></span>
-              مبيعات منخفضة
-            </div>
-
-          </div>
-
-        </div>
-
-        {/* Top Products */}
-        <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 flex flex-col">
-
-          <div className="flex justify-between items-center mb-6">
-            <h2 className="text-lg font-bold text-gray-800 flex items-center gap-2">
-              <span>🏆</span>
-              المنتجات الأكثر مبيعاً
-            </h2>
-          </div>
-
-          <div className="space-y-4 flex-1 overflow-y-auto no-scrollbar">
-
-            {displayStats.topProducts &&
-            displayStats.topProducts.length > 0 ? (
-
-              displayStats.topProducts.map((item, index) => (
-
+              <div className="mt-3 h-1 rounded-full bg-gray-100 overflow-hidden">
                 <div
-                  key={item.productId}
-                  className="flex items-center justify-between p-2 hover:bg-gray-50 rounded-xl transition"
-                >
+                  className="h-full w-2/3 rounded-full"
+                  style={{ backgroundColor: card.iconColor.includes('287447') ? '#287447' : card.iconColor.includes('526da9') ? '#526da9' : card.iconColor.includes('8463ad') ? '#8463ad' : '#b17a31' }}
+                />
+              </div>
 
-                  <div className="flex items-center gap-3">
+            </div>
+          ))}
 
-                    <span
-                      className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${
-                        index === 0
-                          ? 'bg-green-100 text-green-700'
-                          : index === 1
-                            ? 'bg-green-50 text-green-600'
-                            : 'bg-gray-100 text-gray-500'
-                      }`}
-                    >
-                      {index + 1}
-                    </span>
+        </div>
+      </section>
 
-                    <div>
-                      <h4 className="text-sm font-bold text-gray-800">
-                        {item.nameAr}
-                      </h4>
+      {/* Sales Chart */}
+      <section className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 sm:p-5">
 
-                      <p className="text-xs text-gray-500">
-                        تم بيع {item.soldCount || 0} قطعة
-                      </p>
-                    </div>
+        <div className="flex flex-wrap justify-between items-center gap-3 mb-5">
 
-                  </div>
+          <div>
+            <div className="flex items-center gap-2">
+              <div className="w-8 h-8 rounded-xl bg-[#eaf0e5] flex items-center justify-center">
+                <FontAwesomeIcon icon={faChartLine} className="text-[#244f35] text-sm" />
+              </div>
 
-                  <span className="text-sm font-bold text-[#15803d]">
-                    {item.totalRevenue?.toLocaleString() || 0} ج.م
-                  </span>
+              <h2 className="font-bold text-[#173d2b] text-sm sm:text-base">
+                تحليل المبيعات
+              </h2>
+            </div>
 
-                </div>
-
-              ))
-
-            ) : (
-
-              <p className="text-center text-gray-500 py-4">
-                لا توجد بيانات متاحة
-              </p>
-
-            )}
-
+            <p className="text-[10px] text-gray-400 mt-1 mr-10">
+              {periodLabel[period]}
+            </p>
           </div>
+
+          <div className="flex bg-[#f4f6f2] rounded-xl p-1 gap-1">
+            {[
+              { value: 'week', label: 'أسبوع' },
+              { value: 'month', label: 'شهر' },
+              { value: 'year', label: 'سنة' }
+            ].map(option => (
+              <button
+                key={option.value}
+                onClick={() => setPeriod(option.value)}
+                className={`px-3 py-2 rounded-lg text-[10px] sm:text-xs font-bold transition ${
+                  period === option.value
+                    ? 'bg-[#244f35] text-white shadow-sm'
+                    : 'text-gray-500 hover:text-[#173d2b]'
+                }`}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+
         </div>
 
+        {loading && stats && (
+          <p className="text-center text-xs text-gray-400 mb-2">
+            جاري تحديث التقرير...
+          </p>
+        )}
+
+        <div className="h-52 sm:h-60 w-full">
+
+          {chartData.length > 0 ? (
+            <div className="h-full flex flex-col">
+
+              <div className="flex-1 relative">
+
+                {/* Grid */}
+                <div className="absolute inset-0 flex flex-col justify-between">
+                  {[0, 1, 2, 3].map(i => (
+                    <div
+                      key={i}
+                      className="w-full border-t border-dashed border-gray-100"
+                    />
+                  ))}
+                </div>
+
+                {/* Bars */}
+                <div className="absolute inset-0 flex items-end justify-around gap-1 sm:gap-3 px-1">
+
+                  {chartData.map((item, index) => {
+                    const sales = Number(item.sales) || 0;
+                    const height = (sales / maxSales) * 100;
+
+                    return (
+                      <div
+                        key={index}
+                        className="flex-1 min-w-0 h-full flex flex-col justify-end items-center group relative"
+                      >
+
+                        <div className="absolute bottom-full mb-2 opacity-0 group-hover:opacity-100 transition z-20 pointer-events-none">
+                          <div className="bg-[#173d2b] text-white rounded-lg px-2 py-1.5 text-center whitespace-nowrap shadow-lg">
+                            <p className="text-[10px] font-bold">
+                              {formatNumber(sales)} ج.م
+                            </p>
+                            <p className="text-[9px] text-green-100">
+                              {item.date}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div
+                          className="w-full max-w-9 sm:max-w-12 rounded-t-lg transition-all duration-500 group-hover:opacity-80"
+                          style={{
+                            height: `${height}%`,
+                            minHeight: sales > 0 ? '4px' : '0',
+                            backgroundColor: getBarColor(sales)
+                          }}
+                        />
+
+                      </div>
+                    );
+                  })}
+
+                </div>
+              </div>
+
+              {/* Dates */}
+              <div className="flex justify-around gap-1 mt-3">
+                {chartData.map((item, index) => (
+                  <span
+                    key={index}
+                    className="flex-1 min-w-0 text-center text-[9px] sm:text-[10px] text-gray-400 truncate"
+                    title={item.date}
+                  >
+                    {item.date}
+                  </span>
+                ))}
+              </div>
+
+            </div>
+          ) : (
+            <div className="h-full flex flex-col items-center justify-center text-gray-400">
+              <FontAwesomeIcon icon={faChartLine} className="text-3xl mb-3 text-gray-200" />
+              <p className="text-xs">لا توجد بيانات مبيعات لهذه الفترة</p>
+            </div>
+          )}
+
+        </div>
+
+        <div className="mt-4 pt-3 border-t border-gray-100 flex items-center justify-center gap-4 sm:gap-6 flex-wrap">
+
+          <span className="flex items-center gap-1.5 text-[10px] text-gray-500">
+            <span className="w-2 h-2 rounded-full bg-[#244f35]" />
+            مرتفعة
+          </span>
+
+          <span className="flex items-center gap-1.5 text-[10px] text-gray-500">
+            <span className="w-2 h-2 rounded-full bg-[#71966b]" />
+            متوسطة
+          </span>
+
+          <span className="flex items-center gap-1.5 text-[10px] text-gray-500">
+            <span className="w-2 h-2 rounded-full bg-[#c4d49e]" />
+            منخفضة
+          </span>
+
+        </div>
+      </section>
+
+      {/* Top Products */}
+      <section className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 sm:p-5">
+
+        <div className="flex items-center justify-between gap-2 mb-4">
+
+          <div className="flex items-center gap-2">
+            <div className="w-9 h-9 rounded-xl bg-[#f7f1e5] flex items-center justify-center">
+              <FontAwesomeIcon icon={faTrophy} className="text-[#b17a31]" />
+            </div>
+
+            <div>
+              <h2 className="font-bold text-[#173d2b] text-sm sm:text-base">
+                الأكثر مبيعاً
+              </h2>
+              <p className="text-[10px] text-gray-400">
+                أفضل المنتجات أداءً
+              </p>
+            </div>
+          </div>
+
+          <span className="text-[10px] text-[#527b50] bg-[#edf3e9] rounded-full px-3 py-1 font-bold">
+            TOP PRODUCTS
+          </span>
+
+        </div>
+
+        {displayStats.topProducts?.length > 0 ? (
+
+          <div className="space-y-2">
+
+            {displayStats.topProducts.map((item, index) => (
+
+              <div
+                key={item.productId}
+                className="flex items-center gap-3 p-3 rounded-xl bg-[#fafbf8] border border-gray-50"
+              >
+
+                <div className={`w-8 h-8 rounded-lg flex items-center justify-center text-xs font-extrabold shrink-0 ${
+                  index === 0
+                    ? 'bg-[#e5efdf] text-[#244f35]'
+                    : 'bg-white text-gray-500 border border-gray-100'
+                }`}>
+                  {index + 1}
+                </div>
+
+                <div className="flex-1 min-w-0">
+                  <h3 className="text-xs sm:text-sm font-bold text-[#173d2b] truncate">
+                    {item.nameAr}
+                  </h3>
+
+                  <p className="text-[10px] text-gray-400 mt-1">
+                    تم بيع {formatNumber(item.soldCount)} قطعة
+                  </p>
+                </div>
+
+                <div className="text-left shrink-0">
+                  <p className="text-xs sm:text-sm font-extrabold text-[#287447]">
+                    {formatNumber(item.totalRevenue)} ج.م
+                  </p>
+                  <p className="text-[9px] text-gray-400 mt-1">
+                    إجمالي المبيعات
+                  </p>
+                </div>
+
+              </div>
+
+            ))}
+
+          </div>
+
+        ) : (
+
+          <div className="text-center py-8">
+            <FontAwesomeIcon icon={faBoxOpen} className="text-3xl text-gray-200 mb-3" />
+            <p className="text-xs text-gray-400">
+              لا توجد بيانات متاحة حتى الآن
+            </p>
+          </div>
+
+        )}
+
+      </section>
+
+      {/* Footer */}
+      <div className="flex items-center justify-center gap-2 text-[10px] text-gray-400 py-2">
+        <FontAwesomeIcon icon={faArrowTrendUp} className="text-[#71966b]" />
+        <span>VERDA · إدارة متجرك بكل سهولة</span>
       </div>
+
     </div>
   );
 }

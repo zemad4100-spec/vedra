@@ -4,22 +4,17 @@ import { useState, useEffect } from 'react';
 import { cartService } from '../services/cartService';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
-  faBars,
-  faXmark,
-  faLeaf,
   faMagnifyingGlass,
   faUser,
   faCartShopping,
   faGear,
   faHouse,
-  faStar,
+  faLeaf,
   faPalette,
-  faBagShopping,
-  faArrowLeft,
-  faRightFromBracket,
   faPhone,
-  faEnvelope,
-  faLocationDot
+  faBars,
+  faXmark,
+  faRightFromBracket
 } from '@fortawesome/free-solid-svg-icons';
 
 export default function StoreLayout() {
@@ -106,15 +101,6 @@ export default function StoreLayout() {
     });
   };
 
-  const clearSearch = () => {
-    setSearch('');
-    navigate({
-      pathname: '/',
-      search: '',
-      hash: '#products'
-    });
-  };
-
   const logout = () => {
     localStorage.clear();
     setUser(null);
@@ -122,90 +108,81 @@ export default function StoreLayout() {
     navigate('/login');
   };
 
-  const menuLink = (to, label, icon) => (
-    <Link
-      to={to}
-      onClick={() => setMobileMenu(false)}
-      className="flex items-center gap-3 p-3 rounded-xl text-gray-700 hover:bg-green-50 hover:text-green-800 font-bold text-sm transition"
-    >
-      <FontAwesomeIcon
-        icon={icon}
-        className="w-5 text-lg text-green-700"
-      />
-      {label}
-    </Link>
-  );
+  const navItems = [
+    { to: '/', label: 'الرئيسية', icon: faHouse },
+    { to: '/#products', label: 'تسوق', icon: faLeaf },
+    { to: '/#design', label: 'التصميم', icon: faPalette },
+    { to: '/#contact', label: 'تواصل', icon: faPhone }
+  ];
+
+  const isActive = (to) => {
+    if (to === '/') {
+      return location.pathname === '/' && !location.hash;
+    }
+
+    return location.pathname === '/' && location.hash === to.replace('/', '');
+  };
 
   return (
-    <div dir="rtl" className="min-h-screen flex flex-col bg-[#f7faf7]">
+    <div dir="rtl" className="min-h-screen flex flex-col bg-[#fafbf8] text-[#193b2b]">
 
-      {/* Top Announcement */}
-      <div className="bg-[#082e1d] text-white text-center py-2 px-3 text-xs sm:text-sm font-semibold">
-        <FontAwesomeIcon icon={faLeaf} className="text-green-400 ml-2" />
-        توصيل آمن لجميع نباتاتك — أضف لمسة خضراء لحياتك
+      {/* Announcement */}
+      <div className="bg-[#173d2b] text-white text-center py-2 px-3 text-[11px] sm:text-xs">
+        <FontAwesomeIcon icon={faLeaf} className="ml-2 text-[#c3d5a5]" />
+        VERDA — اجعل الطبيعة جزءاً من حياتك
       </div>
 
       {/* Header */}
-      <header className="bg-[#0a3824] sticky top-0 z-50 shadow-lg">
-        <div className="max-w-7xl mx-auto px-3 sm:px-5 py-3">
-          <div className="flex items-center justify-between gap-3">
+      <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-[#e9eee7]">
 
-            {/* Mobile Menu Button */}
-            <button
-              type="button"
-              onClick={() => setMobileMenu(!mobileMenu)}
-              className="md:hidden w-10 h-10 rounded-xl bg-white/10 text-white text-xl flex items-center justify-center shrink-0 hover:bg-white/20 transition"
-              aria-label="القائمة"
-            >
-              <FontAwesomeIcon icon={mobileMenu ? faXmark : faBars} />
-            </button>
+        <div className="max-w-7xl mx-auto px-3 sm:px-6">
+
+          <div className="h-[68px] sm:h-[82px] flex items-center justify-between gap-3">
 
             {/* Logo */}
-            <Link to="/" className="flex items-center gap-2 shrink-0">
-              <FontAwesomeIcon
-                icon={faLeaf}
-                className="text-3xl sm:text-4xl text-green-400"
+            <Link to="/" className="flex items-center shrink-0">
+              <img
+                src="/logo-verda.png"
+                alt="VERDA Landscape & Gardens"
+                className="h-12 sm:h-16 w-auto max-w-[150px] sm:max-w-[190px] object-contain"
               />
-
-              <div>
-                <h1 className="text-2xl sm:text-3xl font-black text-white">
-                  Verda
-                </h1>
-                <p className="text-[8px] text-green-300 font-bold tracking-widest">
-                  LIVE GREEN · LIVE BETTER
-                </p>
-              </div>
             </Link>
 
-            {/* Desktop Search */}
+            {/* Desktop Navigation */}
+            <nav className="hidden lg:flex items-center gap-7">
+              {navItems.map((item) => (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  className={`text-sm font-bold transition-colors ${
+                    isActive(item.to)
+                      ? 'text-[#4d794b]'
+                      : 'text-[#526456] hover:text-[#4d794b]'
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </nav>
+
+            {/* Search Desktop */}
             <form
               onSubmit={handleSearch}
-              className="hidden md:block flex-1 max-w-xl"
+              className="hidden md:block flex-1 max-w-[330px]"
             >
               <div className="relative">
                 <input
                   type="search"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  placeholder="ابحث عن نبات أو منتج..."
-                  className="w-full bg-white rounded-full py-3 pr-12 pl-12 text-gray-800 outline-none focus:ring-2 focus:ring-green-400"
+                  placeholder="ابحث عن نباتك المفضل..."
+                  className="w-full bg-[#f5f7f2] border border-[#edf0e9] rounded-full py-3 pr-11 pl-4 text-sm outline-none focus:border-[#78966c] focus:ring-2 focus:ring-[#78966c]/10 transition"
                 />
-
-                {search && (
-                  <button
-                    type="button"
-                    onClick={clearSearch}
-                    className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-red-500"
-                    aria-label="مسح البحث"
-                  >
-                    <FontAwesomeIcon icon={faXmark} />
-                  </button>
-                )}
 
                 <button
                   type="submit"
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-green-800 hover:text-green-600"
                   aria-label="بحث"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-[#55734e]"
                 >
                   <FontAwesomeIcon icon={faMagnifyingGlass} />
                 </button>
@@ -213,28 +190,30 @@ export default function StoreLayout() {
             </form>
 
             {/* Header Actions */}
-            <div className="flex items-center gap-3 sm:gap-5 text-white">
+            <div className="flex items-center gap-3 sm:gap-5">
 
               <Link
                 to={user ? '/profile' : '/login'}
-                className="hidden sm:flex flex-col items-center text-xs gap-1 hover:text-green-300 transition"
+                aria-label="حسابي"
+                className="hidden sm:flex flex-col items-center gap-1 text-[#34533c] hover:text-[#78966c] transition"
               >
-                <FontAwesomeIcon icon={faUser} className="text-xl" />
-                <span>حسابي</span>
+                <FontAwesomeIcon icon={faUser} className="text-lg" />
+                <span className="text-[10px] font-bold">حسابي</span>
               </Link>
 
               <Link
                 to="/cart"
-                className="relative flex flex-col items-center gap-1 hover:text-green-300 transition"
+                aria-label="سلة المشتريات"
+                className="relative flex flex-col items-center gap-1 text-[#34533c] hover:text-[#78966c] transition"
               >
-                <FontAwesomeIcon
-                  icon={faCartShopping}
-                  className="text-2xl"
-                />
-                <span className="hidden sm:block text-xs">السلة</span>
+                <FontAwesomeIcon icon={faCartShopping} className="text-xl" />
+
+                <span className="hidden sm:block text-[10px] font-bold">
+                  السلة
+                </span>
 
                 {cartCount > 0 && (
-                  <span className="absolute -top-1 -right-2 bg-yellow-400 text-green-950 text-[10px] font-black w-5 h-5 rounded-full flex items-center justify-center">
+                  <span className="absolute -top-2 -right-3 min-w-5 h-5 px-1 bg-[#b6c98e] text-[#193b2b] text-[10px] font-black rounded-full flex items-center justify-center">
                     {cartCount}
                   </span>
                 )}
@@ -243,7 +222,7 @@ export default function StoreLayout() {
               {isAdmin && (
                 <Link
                   to="/admin"
-                  className="hidden md:flex items-center gap-2 bg-yellow-400 hover:bg-yellow-300 text-green-950 px-4 py-2 rounded-xl font-black text-sm transition"
+                  className="hidden md:flex items-center gap-2 bg-[#173d2b] text-white px-4 py-2.5 rounded-full text-xs font-bold hover:bg-[#315b3d] transition"
                 >
                   <FontAwesomeIcon icon={faGear} />
                   لوحة التحكم
@@ -253,7 +232,8 @@ export default function StoreLayout() {
               {user ? (
                 <button
                   onClick={logout}
-                  className="hidden sm:flex items-center gap-2 bg-white/10 hover:bg-red-500 px-3 py-2 rounded-lg text-xs transition"
+                  aria-label="تسجيل الخروج"
+                  className="hidden sm:flex items-center gap-2 text-xs font-bold text-gray-500 hover:text-red-600 transition"
                 >
                   <FontAwesomeIcon icon={faRightFromBracket} />
                   خروج
@@ -261,117 +241,90 @@ export default function StoreLayout() {
               ) : (
                 <Link
                   to="/login"
-                  className="flex items-center gap-2 bg-white/10 hover:bg-white/20 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition"
+                  className="hidden sm:flex items-center gap-2 bg-[#173d2b] text-white px-4 py-2.5 rounded-full text-xs font-bold hover:bg-[#315b3d] transition"
                 >
                   <FontAwesomeIcon icon={faUser} />
                   دخول
                 </Link>
               )}
+
+              {/* Mobile Menu */}
+              <button
+                type="button"
+                onClick={() => setMobileMenu(!mobileMenu)}
+                aria-label="القائمة"
+                className="lg:hidden sm:hidden w-9 h-9 rounded-full bg-[#f2f5ef] text-[#23452f] flex items-center justify-center"
+              >
+                <FontAwesomeIcon icon={mobileMenu ? faXmark : faBars} />
+              </button>
             </div>
           </div>
 
           {/* Mobile Search */}
-          <form onSubmit={handleSearch} className="md:hidden mt-3">
+          <form onSubmit={handleSearch} className="md:hidden pb-3">
             <div className="relative">
               <input
                 type="search"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="ابحث عن نبات أو منتج..."
-                className="w-full rounded-xl bg-white py-3 pr-11 pl-11 text-sm text-gray-800 outline-none focus:ring-2 focus:ring-green-400"
+                placeholder="ابحث عن نباتك المفضل..."
+                className="w-full bg-[#f5f7f2] border border-[#edf0e9] rounded-full py-3 pr-11 pl-4 text-xs outline-none focus:border-[#78966c] transition"
               />
-
-              {search && (
-                <button
-                  type="button"
-                  onClick={clearSearch}
-                  className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-red-500"
-                  aria-label="مسح البحث"
-                >
-                  <FontAwesomeIcon icon={faXmark} />
-                </button>
-              )}
 
               <button
                 type="submit"
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-green-800"
                 aria-label="بحث"
+                className="absolute right-4 top-1/2 -translate-y-1/2 text-[#55734e]"
               >
                 <FontAwesomeIcon icon={faMagnifyingGlass} />
               </button>
             </div>
           </form>
+
         </div>
 
-        {/* Desktop Navigation */}
-        <nav className="hidden md:block bg-[#116b3b]">
-          <div className="max-w-7xl mx-auto px-4 flex items-center gap-2 py-2">
-
-            <Link
-              to="/"
-              className="text-white px-4 py-2 rounded-lg hover:bg-white/10 font-bold text-sm transition flex items-center gap-2"
-            >
-              <FontAwesomeIcon icon={faHouse} />
-              الرئيسية
-            </Link>
-
-            <Link
-              to="/#products"
-              className="text-white px-4 py-2 rounded-lg hover:bg-white/10 font-bold text-sm transition flex items-center gap-2"
-            >
-              <FontAwesomeIcon icon={faCartShopping} />
-              تسوق الآن
-            </Link>
-
-            <Link
-              to="/#best-sellers"
-              className="text-white px-4 py-2 rounded-lg hover:bg-white/10 font-bold text-sm transition flex items-center gap-2"
-            >
-              <FontAwesomeIcon icon={faStar} />
-              الأكثر مبيعاً
-            </Link>
-
-            <Link
-              to="/#design"
-              className="text-white px-4 py-2 rounded-lg hover:bg-white/10 font-bold text-sm transition flex items-center gap-2"
-            >
-              <FontAwesomeIcon icon={faPalette} />
-              صمم الآن
-            </Link>
-          </div>
-        </nav>
-
-        {/* Mobile Navigation */}
+        {/* Mobile Menu Dropdown */}
         {mobileMenu && (
-          <div className="md:hidden bg-white border-t border-green-100 shadow-xl p-4 space-y-2">
+          <div className="sm:hidden bg-white border-t border-gray-100 px-4 py-3 shadow-lg space-y-1">
 
-            {menuLink('/', 'الرئيسية', faHouse)}
-            {menuLink('/#products', 'الأقسام والمنتجات', faCartShopping)}
-            {menuLink('/#best-sellers', 'الأكثر مبيعاً', faStar)}
-            {menuLink('/#design', 'صمم الآن', faPalette)}
-            {menuLink('/cart', 'سلة المشتريات', faBagShopping)}
+            {navItems.map((item) => (
+              <Link
+                key={item.to}
+                to={item.to}
+                onClick={() => setMobileMenu(false)}
+                className="flex items-center gap-3 p-3 rounded-xl text-sm font-bold text-[#34533c] hover:bg-[#f3f6ef]"
+              >
+                <FontAwesomeIcon icon={item.icon} className="w-5" />
+                {item.label}
+              </Link>
+            ))}
+
+            <Link
+              to={user ? '/profile' : '/login'}
+              onClick={() => setMobileMenu(false)}
+              className="flex items-center gap-3 p-3 rounded-xl text-sm font-bold text-[#34533c] hover:bg-[#f3f6ef]"
+            >
+              <FontAwesomeIcon icon={faUser} className="w-5" />
+              حسابي
+            </Link>
 
             {isAdmin && (
               <Link
                 to="/admin"
                 onClick={() => setMobileMenu(false)}
-                className="flex items-center justify-between bg-[#0a3824] text-white p-4 rounded-xl font-black shadow-md"
+                className="flex items-center gap-3 p-3 rounded-xl text-sm font-bold text-[#34533c] hover:bg-[#f3f6ef]"
               >
-                <span className="flex items-center gap-3">
-                  <FontAwesomeIcon icon={faGear} />
-                  لوحة تحكم الإدارة
-                </span>
-
-                <FontAwesomeIcon icon={faArrowLeft} />
+                <FontAwesomeIcon icon={faGear} className="w-5" />
+                لوحة التحكم
               </Link>
             )}
 
             {user && (
               <button
                 onClick={logout}
-                className="w-full text-right flex items-center gap-3 p-3 text-red-600 font-bold bg-red-50 rounded-xl"
+                className="w-full flex items-center gap-3 p-3 rounded-xl text-sm font-bold text-red-600 hover:bg-red-50"
               >
-                <FontAwesomeIcon icon={faRightFromBracket} />
+                <FontAwesomeIcon icon={faRightFromBracket} className="w-5" />
                 تسجيل الخروج
               </button>
             )}
@@ -380,87 +333,90 @@ export default function StoreLayout() {
       </header>
 
       {/* Page Content */}
-      <main className="flex-1">
+      <main className="flex-1 pb-20 sm:pb-0">
         <Outlet />
       </main>
 
       {/* Footer */}
-      <footer className="bg-[#082e1d] text-gray-300 mt-12">
-        <div className="max-w-7xl mx-auto px-5 py-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+      <footer id="contact" className="bg-[#173d2b] text-white mt-10">
 
-          <div>
-            <h3 className="text-3xl font-black text-white mb-3 flex items-center gap-2">
-              <FontAwesomeIcon icon={faLeaf} className="text-green-400" />
-              Verda
-            </h3>
+        <div className="max-w-7xl mx-auto px-5 py-10">
 
-            <p className="text-sm leading-7">
-              مساحتك الخضراء تبدأ من هنا. نباتات مختارة بعناية وأفكار تلهمك تضيف لمسة طبيعية لكل مكان.
-            </p>
-          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
 
-          <div>
-            <h4 className="text-white font-bold mb-4">روابط سريعة</h4>
+            <div>
+              <img
+                src="/logo-verda.png"
+                alt="VERDA"
+                className="h-16 w-auto max-w-[190px] object-contain object-right brightness-0 invert mb-4"
+              />
 
-            <div className="space-y-3 flex flex-col text-sm">
-              <Link to="/" className="hover:text-green-400 transition">
-                الرئيسية
-              </Link>
-
-              <Link to="/#products" className="hover:text-green-400 transition">
-                تسوق النباتات
-              </Link>
-
-              <Link to="/#design" className="hover:text-green-400 transition">
-                تصميم المساحات
-              </Link>
-            </div>
-          </div>
-
-          <div>
-            <h4 className="text-white font-bold mb-4">خدمة العملاء</h4>
-
-            <div className="space-y-3 flex flex-col text-sm">
-              <a href="#" className="hover:text-green-400 transition">
-                سياسة الشحن
-              </a>
-
-              <a href="#" className="hover:text-green-400 transition">
-                الاستبدال والاسترجاع
-              </a>
-
-              <a href="#" className="hover:text-green-400 transition">
-                الأسئلة الشائعة
-              </a>
-            </div>
-          </div>
-
-          <div>
-            <h4 className="text-white font-bold mb-4">تواصل معنا</h4>
-
-            <div className="space-y-3 text-sm">
-              <p className="flex items-center gap-2">
-                <FontAwesomeIcon icon={faPhone} className="text-green-400" />
-                0100 000 0000
-              </p>
-
-              <p className="flex items-center gap-2">
-                <FontAwesomeIcon icon={faEnvelope} className="text-green-400" />
-                hello@verda.example
-              </p>
-
-              <p className="flex items-center gap-2">
-                <FontAwesomeIcon icon={faLocationDot} className="text-green-400" />
-                القاهرة، مصر
+              <p className="text-sm text-white/70 leading-8 max-w-md">
+                VERDA — نضيف لمسة من الطبيعة والجمال إلى مساحتك.
+                اكتشف مجموعتنا من النباتات وحلول تنسيق الحدائق.
               </p>
             </div>
-          </div>
-        </div>
 
-        <div className="border-t border-white/10 py-5 text-center text-xs text-gray-400">
-          © {new Date().getFullYear()} Verda — جميع الحقوق محفوظة
+            <div>
+              <h3 className="font-bold text-lg mb-4">تواصل معنا</h3>
+
+              <div className="space-y-4 text-sm text-white/80">
+
+                <p className="flex items-center gap-3">
+                  <FontAwesomeIcon icon={faPhone} className="text-[#c3d5a5]" />
+                  <span>0100 000 0000</span>
+                </p>
+
+                <p className="flex items-center gap-3">
+                  <FontAwesomeIcon icon={faMagnifyingGlass} className="text-[#c3d5a5]" />
+                  <Link to="/#products" className="hover:text-white">
+                    اكتشف منتجاتنا
+                  </Link>
+                </p>
+
+                <p className="flex items-center gap-3">
+                  <FontAwesomeIcon icon={faPalette} className="text-[#c3d5a5]" />
+                  <Link to="/#design" className="hover:text-white">
+                    خدمات التصميم والتنسيق
+                  </Link>
+                </p>
+
+              </div>
+            </div>
+
+          </div>
+
+          <div className="border-t border-white/10 mt-8 pt-5 text-center text-[11px] text-white/50">
+            © {new Date().getFullYear()} VERDA — جميع الحقوق محفوظة
+          </div>
+
         </div>
       </footer>
+
+      {/* Mobile Bottom Navigation */}
+      <nav className="sm:hidden fixed bottom-0 inset-x-0 z-50 bg-white border-t border-[#e9eee7] shadow-[0_-5px_20px_rgba(0,0,0,0.06)]">
+        <div className="grid grid-cols-4 h-[65px]">
+
+          {navItems.map((item) => (
+            <Link
+              key={item.to}
+              to={item.to}
+              className={`flex flex-col items-center justify-center gap-1 transition ${
+                isActive(item.to)
+                  ? 'text-[#557c4d]'
+                  : 'text-gray-400'
+              }`}
+            >
+              <FontAwesomeIcon icon={item.icon} className="text-lg" />
+              <span className="text-[10px] font-bold">
+                {item.label}
+              </span>
+            </Link>
+          ))}
+
+        </div>
+      </nav>
+
     </div>
   );
 }

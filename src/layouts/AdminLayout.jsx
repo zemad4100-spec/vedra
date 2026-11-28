@@ -15,7 +15,6 @@ import {
   faMoneyBillWave,
   faChartLine,
   faUserGear,
-  faHeadset,
   faRightFromBracket,
   faBars,
   faMagnifyingGlass,
@@ -25,7 +24,12 @@ import {
   faXmark
 } from '@fortawesome/free-solid-svg-icons';
 
+import { faWhatsapp } from '@fortawesome/free-brands-svg-icons';
+
 import api from '../services/api';
+
+// غيّر الرقم لرقم واتساب الدعم الفني بكود الدولة بدون +
+const WHATSAPP_NUMBER = '201133109768';
 
 export default function AdminLayout() {
   const navigate = useNavigate();
@@ -36,7 +40,6 @@ export default function AdminLayout() {
 
   const user = JSON.parse(localStorage.getItem('user') || '{}');
 
-  // جلب عدد الطلبات الجديدة
   useEffect(() => {
     const fetchNewOrders = async () => {
       try {
@@ -57,21 +60,15 @@ export default function AdminLayout() {
     return () => clearInterval(interval);
   }, []);
 
-  // إغلاق القائمة على الموبايل عند الانتقال
   useEffect(() => {
     if (window.innerWidth < 1024) {
       setSidebarOpen(false);
     }
   }, [location.pathname]);
 
-  // متابعة تغيير حجم الشاشة
   useEffect(() => {
     const handleResize = () => {
-      if (window.innerWidth >= 1024) {
-        setSidebarOpen(true);
-      } else {
-        setSidebarOpen(false);
-      }
+      setSidebarOpen(window.innerWidth >= 1024);
     };
 
     window.addEventListener('resize', handleResize);
@@ -84,64 +81,18 @@ export default function AdminLayout() {
     navigate('/login');
   };
 
-  // عناصر القائمة
   const menuItems = [
-    {
-      path: '/admin',
-      label: 'لوحة التحكم',
-      icon: faHouse,
-      exact: true
-    },
-    {
-      path: '/admin/pos',
-      label: 'نقطة البيع (POS)',
-      icon: faCashRegister
-    },
-    {
-      path: '/admin/purchase-invoices',
-      label: 'فواتير الشراء',
-      icon: faFileInvoice
-    },
-    {
-      path: '/admin/orders',
-      label: 'الطلبات',
-      icon: faClipboardList
-    },
-    {
-      path: '/admin/products',
-      label: 'المنتجات',
-      icon: faBox
-    },
-    {
-      path: '/admin/suppliers',
-      label: 'الموردين',
-      icon: faTruck
-    },
-    {
-      path: '/admin/customers',
-      label: 'العملاء',
-      icon: faUsers
-    },
-    {
-      path: '/admin/inventory',
-      label: 'المخزن',
-      icon: faWarehouse
-    },
-    {
-      path: '/admin/expenses',
-      label: 'المصروفات',
-      icon: faMoneyBillWave
-    },
-    {
-      path: '/admin/reports',
-      label: 'التقارير',
-      icon: faChartLine
-    },
-    {
-      path: '/admin/users',
-      label: 'المستخدمين',
-      icon: faUserGear
-    }
+    { path: '/admin', label: 'لوحة التحكم', icon: faHouse, exact: true },
+    { path: '/admin/pos', label: 'نقطة البيع (POS)', icon: faCashRegister },
+    { path: '/admin/purchase-invoices', label: 'فواتير الشراء', icon: faFileInvoice },
+    { path: '/admin/orders', label: 'الطلبات', icon: faClipboardList },
+    { path: '/admin/products', label: 'المنتجات', icon: faBox },
+    { path: '/admin/suppliers', label: 'الموردين', icon: faTruck },
+    { path: '/admin/customers', label: 'العملاء', icon: faUsers },
+    { path: '/admin/inventory', label: 'المخزن', icon: faWarehouse },
+    { path: '/admin/expenses', label: 'المصروفات', icon: faMoneyBillWave },
+    { path: '/admin/reports', label: 'التقارير', icon: faChartLine },
+    { path: '/admin/users', label: 'المستخدمين', icon: faUserGear }
   ];
 
   return (
@@ -149,8 +100,7 @@ export default function AdminLayout() {
       className="min-h-screen flex bg-[#f4f7f6] overflow-hidden relative"
       dir="rtl"
     >
-
-      {/* خلفية القائمة على الموبايل */}
+      {/* Mobile overlay */}
       {sidebarOpen && (
         <div
           className="fixed inset-0 bg-black/50 z-40 lg:hidden"
@@ -158,7 +108,7 @@ export default function AdminLayout() {
         />
       )}
 
-      {/* القائمة الجانبية */}
+      {/* Sidebar */}
       <aside
         className={`bg-[#0a2e1f] text-white transition-all duration-300 flex flex-col z-50 fixed lg:static inset-y-0 right-0 ${
           sidebarOpen
@@ -166,7 +116,6 @@ export default function AdminLayout() {
             : 'translate-x-full lg:translate-x-0 lg:w-20'
         }`}
       >
-
         {/* Logo */}
         <div className="p-6 flex flex-col items-center justify-center border-b border-[#1a4a34]">
           <div className="flex items-center gap-2 mb-2">
@@ -185,9 +134,9 @@ export default function AdminLayout() {
           </p>
         </div>
 
-        {/* Menu */}
+        {/* Navigation */}
         <nav className="flex-1 p-4 space-y-1 overflow-y-auto no-scrollbar mt-2">
-          {menuItems.map(item => {
+          {menuItems.map((item) => {
             const isActive = item.exact
               ? location.pathname === item.path
               : location.pathname.startsWith(item.path);
@@ -218,30 +167,42 @@ export default function AdminLayout() {
           })}
         </nav>
 
-        {/* Bottom Sidebar */}
+        {/* Sidebar Bottom */}
         <div className="p-4 border-t border-[#1a4a34] space-y-3 shrink-0">
 
-          {/* Technical Support */}
-          <div className="bg-[#0f3d29] rounded-xl p-3 flex items-center justify-between">
-            <div className="flex items-center gap-2">
+          {/* WhatsApp Support */}
+          <a
+            href={`https://wa.me/${WHATSAPP_NUMBER}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            title={!sidebarOpen ? 'تواصل عبر واتساب' : ''}
+            className={`bg-[#075e3b] hover:bg-[#128c50] rounded-xl p-3 flex items-center transition-all duration-200 group ${
+              sidebarOpen ? 'justify-between' : 'justify-center'
+            }`}
+          >
+            <div className="flex items-center gap-3">
               <FontAwesomeIcon
-                icon={faHeadset}
-                className="text-2xl text-[#4ade80]"
+                icon={faWhatsapp}
+                className="text-3xl text-[#25D366] group-hover:scale-110 transition-transform"
               />
 
               {sidebarOpen && (
                 <div>
-                  <p className="text-xs text-gray-300 font-bold">
-                    دعم فني
+                  <p className="text-xs text-green-100 font-bold">
+                    الدعم الفني
                   </p>
 
-                  <p className="text-sm font-bold text-[#4ade80]">
-                    24/7
+                  <p className="text-sm font-black text-white">
+                    تواصل واتساب
                   </p>
                 </div>
               )}
             </div>
-          </div>
+
+            {sidebarOpen && (
+              <span className="text-green-200 text-xs">↗</span>
+            )}
+          </a>
 
           {/* Logout */}
           <button
@@ -251,9 +212,7 @@ export default function AdminLayout() {
           >
             <FontAwesomeIcon icon={faRightFromBracket} />
 
-            {sidebarOpen && (
-              <span>تسجيل الخروج</span>
-            )}
+            {sidebarOpen && <span>تسجيل الخروج</span>}
           </button>
         </div>
       </aside>
@@ -262,14 +221,13 @@ export default function AdminLayout() {
       <div className="flex-1 flex flex-col min-w-0 h-screen overflow-hidden">
 
         {/* Header */}
-        <header className="bg-white shadow-sm p-4 flex justify-between items-center shrink-0 border-b border-gray-100">
+        <header className="bg-white shadow-sm p-3 sm:p-4 flex justify-between items-center shrink-0 border-b border-gray-100">
 
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3 sm:gap-4">
 
-            {/* Toggle Sidebar */}
             <button
               onClick={() => setSidebarOpen(!sidebarOpen)}
-              className="text-xl text-gray-700 hover:text-[#15803d] transition"
+              className="text-xl text-gray-700 hover:text-[#15803d] transition w-9 h-9 flex items-center justify-center"
               aria-label="فتح القائمة"
             >
               <FontAwesomeIcon
@@ -278,7 +236,7 @@ export default function AdminLayout() {
             </button>
 
             {/* Search */}
-            <div className="hidden md:flex items-center bg-gray-100 rounded-full px-4 py-2 w-96">
+            <div className="hidden md:flex items-center bg-gray-100 rounded-full px-4 py-2 w-64 lg:w-96">
               <FontAwesomeIcon
                 icon={faMagnifyingGlass}
                 className="text-gray-400 ml-2"
@@ -300,10 +258,7 @@ export default function AdminLayout() {
               className="flex items-center gap-2 bg-[#f0fdf4] text-[#15803d] px-3 py-2 rounded-xl font-bold text-sm hover:bg-[#15803d] hover:text-white transition"
             >
               <FontAwesomeIcon icon={faStore} />
-
-              <span className="hidden md:block">
-                المتجر
-              </span>
+              <span className="hidden md:block">المتجر</span>
             </Link>
 
             {/* Notifications */}
@@ -323,7 +278,6 @@ export default function AdminLayout() {
 
             {/* User */}
             <div className="flex items-center gap-2 border-r border-gray-200 pr-2 md:pr-4">
-
               <div className="text-left hidden sm:block">
                 <p className="text-sm font-bold text-gray-800">
                   {user.fullName || 'Admin'}
@@ -334,7 +288,7 @@ export default function AdminLayout() {
                 </p>
               </div>
 
-              <div className="w-10 h-10 bg-[#15803d] text-white rounded-full flex items-center justify-center font-bold text-lg shadow-sm">
+              <div className="w-9 h-9 sm:w-10 sm:h-10 bg-[#15803d] text-white rounded-full flex items-center justify-center font-bold text-lg shadow-sm">
                 {(user.fullName || 'A')[0]}
               </div>
             </div>
@@ -342,7 +296,7 @@ export default function AdminLayout() {
         </header>
 
         {/* Page Content */}
-        <main className="flex-1 p-4 md:p-6 overflow-auto">
+        <main className="flex-1 p-3 sm:p-4 md:p-6 overflow-auto">
           <Outlet />
         </main>
       </div>
