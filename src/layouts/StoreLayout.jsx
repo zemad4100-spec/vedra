@@ -19,6 +19,11 @@ import {
   faRightFromBracket
 } from '@fortawesome/free-solid-svg-icons';
 
+import { faWhatsapp } from '@fortawesome/free-brands-svg-icons';
+
+// غيّر رقم الواتساب هنا بكود مصر بدون + أو مسافات
+const WHATSAPP_NUMBER = '201000000000';
+
 export default function StoreLayout() {
   const [user, setUser] = useState(null);
   const [cartCount, setCartCount] = useState(0);
@@ -205,6 +210,19 @@ export default function StoreLayout() {
             {/* Header Actions */}
             <div className="flex items-center gap-3 sm:gap-5 shrink-0">
 
+              {/* WhatsApp */}
+              <a
+                href={`https://wa.me/${WHATSAPP_NUMBER}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="تواصل معنا عبر واتساب"
+                className="flex flex-col items-center gap-1 text-[#25D366] hover:text-[#128C7E] transition"
+              >
+                <FontAwesomeIcon icon={faWhatsapp} className="text-2xl" />
+                <span className="text-[10px] font-bold">واتساب</span>
+              </a>
+
+              {/* Account */}
               <Link
                 to={user ? '/profile' : '/login'}
                 aria-label="حسابي"
@@ -214,6 +232,7 @@ export default function StoreLayout() {
                 <span className="text-[10px] font-bold">حسابي</span>
               </Link>
 
+              {/* Cart */}
               <Link
                 to="/cart"
                 aria-label="سلة المشتريات"
@@ -232,6 +251,7 @@ export default function StoreLayout() {
                 )}
               </Link>
 
+              {/* Admin */}
               {isAdmin && (
                 <Link
                   to="/admin"
@@ -242,6 +262,7 @@ export default function StoreLayout() {
                 </Link>
               )}
 
+              {/* Login / Logout */}
               {user ? (
                 <button
                   onClick={logout}
@@ -309,6 +330,17 @@ export default function StoreLayout() {
                 {item.label}
               </Link>
             ))}
+
+            {/* WhatsApp Mobile Menu */}
+            <a
+              href={`https://wa.me/${WHATSAPP_NUMBER}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-3 p-3 rounded-xl text-sm font-bold text-[#25D366] hover:bg-[#f3f6ef]"
+            >
+              <FontAwesomeIcon icon={faWhatsapp} className="w-5 text-lg" />
+              تواصل معنا عبر واتساب
+            </a>
 
             <Link
               to={user ? '/profile' : '/login'}
