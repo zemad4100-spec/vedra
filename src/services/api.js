@@ -1,38 +1,25 @@
-
 import axios from 'axios';
 
 const api = axios.create({
-  // رابط ngrok الثابت
+  // الرابط الثابت (ngrok)
   baseURL: 'https://kilogram-parabola-showing.ngrok-free.dev/api',
-
-  // هيدرات الاتصال
-  headers: {
-    'Accept': 'application/json',
-    'Content-Type': 'application/json',
-    'ngrok-skip-browser-warning': 'true'
-  },
-
-  timeout: 30000
 });
 
-// إضافة التوكن وهيدر ngrok لكل طلب
-api.interceptors.request.use(
-  (config) => {
-    const token = localStorage.getItem('accessToken');
+// Interceptor للطلبات (بيضيف التوكن + هيدر ngrok)
+api.interceptors.request.use((config) => {
+  const token = localStorage.getItem('accessToken');
 
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
-    }
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
 
-    config.headers['ngrok-skip-browser-warning'] = 'true';
-    config.headers['Accept'] = 'application/json';
+  // الهيدر ده بيعدي صفحة تحذير ngrok
+  config.headers['ngrok-skip-browser-warning'] = '1';
 
-    return config;
-  },
-  (error) => Promise.reject(error)
-);
+  return config;
+});
 
-// معالجة الردود والأخطاء
+// Interceptor للردود (بيعالج 401)
 api.interceptors.response.use(
   (response) => response,
   (error) => {
@@ -54,15 +41,10 @@ export const reportService = {
   getDashboardStats: () => api.get('/admin/dashboard'),
 
   getAllOrders: (status = '') =>
-    api.get('/admin/orders', {
-      params: { status }
-    }),
+    api.get('/admin/orders', { params: { status } }),
 
   updateOrderStatus: (orderId, newStatus, notes = '') =>
-    api.put(`/admin/orders/${orderId}/status`, {
-      newStatus,
-      notes
-    })
+    api.put(`/admin/orders/${orderId}/status`, { newStatus, notes }),
 };
 
 export default api;
