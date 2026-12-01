@@ -137,7 +137,7 @@ export default function AdminPurchaseInvoiceNew() {
     try {
       const payload = {
         supplierId: Number(form.supplierId),
-        warehouseId: 1,
+        warehouseId: 3,
         orderDate: form.orderDate,
         expectedDate: form.expectedDate || null,
         taxAmount: Number(form.taxAmount),
