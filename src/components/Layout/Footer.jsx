@@ -49,7 +49,7 @@ export default function Footer() {
             <h4 className="text-lg font-bold mb-4">تواصل معنا</h4>
             <ul className="space-y-2 text-gray-400 text-sm">
               <li>📍 القاهرة، مصر</li>
-              <li>📞 01000000000</li>
+              <li>📞 01133109768</li>
               <li>✉️ info@plantstore.com</li>
               <li>🕒 السبت - الخميس: 9 ص - 9 م</li>
             </ul>

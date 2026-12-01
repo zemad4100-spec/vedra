@@ -28,7 +28,7 @@ import {
 } from '@fortawesome/free-brands-svg-icons';
 
 // روابط التواصل - عدّلها بروابط صفحاتك الحقيقية
-const WHATSAPP_NUMBER = '201000000000';
+const WHATSAPP_NUMBER = '01133109768';
 
 const SOCIAL_LINKS = {
   whatsapp: `https://wa.me/${WHATSAPP_NUMBER}`,

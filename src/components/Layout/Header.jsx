@@ -40,8 +40,8 @@ export default function Header() {
         {/* Top Bar */}
         <div className="hidden sm:flex justify-between items-center py-2 text-sm border-b border-gray-100">
           <div className="flex items-center gap-4 text-gray-600">
-            <a href="tel:+201000000000" className="hover:text-primary-600">
-              📞 01000000000
+            <a href="tel:+201133109768" className="hover:text-primary-600">
+              📞 01133109768
             </a>
 
             <a href="mailto:info@plantstore.com" className="hover:text-primary-600">

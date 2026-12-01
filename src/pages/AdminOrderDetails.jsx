@@ -55,7 +55,7 @@ export default function AdminOrderDetails() {
               </div>
             </div>
             <p className="text-sm text-gray-500 mt-2">القاهرة، مصر</p>
-            <p className="text-sm text-gray-500">📞 0100 000 0000</p>
+            <p className="text-sm text-gray-500">📞 0113 109 768</p>
             <p className="text-sm text-gray-500">✉️ hello@verda.example</p>
           </div>
           <div className="text-left">
