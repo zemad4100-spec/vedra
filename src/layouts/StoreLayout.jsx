@@ -16,13 +16,26 @@ import {
   faPhone,
   faBars,
   faXmark,
-  faRightFromBracket
+  faRightFromBracket,
+  faGlobe
 } from '@fortawesome/free-solid-svg-icons';
 
-import { faWhatsapp } from '@fortawesome/free-brands-svg-icons';
+import {
+  faWhatsapp,
+  faFacebookF,
+  faInstagram,
+  faTiktok
+} from '@fortawesome/free-brands-svg-icons';
 
-// غيّر رقم الواتساب هنا بكود مصر بدون + أو مسافات
+// روابط التواصل - عدّلها بروابط صفحاتك الحقيقية
 const WHATSAPP_NUMBER = '201000000000';
+
+const SOCIAL_LINKS = {
+  whatsapp: `https://wa.me/${WHATSAPP_NUMBER}`,
+  facebook: 'https://www.facebook.com/YOUR_PAGE',
+  instagram: 'https://www.instagram.com/YOUR_ACCOUNT',
+  tiktok: 'https://www.tiktok.com/@YOUR_ACCOUNT'
+};
 
 export default function StoreLayout() {
   const [user, setUser] = useState(null);
@@ -145,6 +158,33 @@ export default function StoreLayout() {
     />
   );
 
+  const socialItems = [
+    {
+      name: 'WhatsApp',
+      icon: faWhatsapp,
+      url: SOCIAL_LINKS.whatsapp,
+      color: 'hover:bg-[#25D366]'
+    },
+    {
+      name: 'Facebook',
+      icon: faFacebookF,
+      url: SOCIAL_LINKS.facebook,
+      color: 'hover:bg-[#1877F2]'
+    },
+    {
+      name: 'Instagram',
+      icon: faInstagram,
+      url: SOCIAL_LINKS.instagram,
+      color: 'hover:bg-[#E4405F]'
+    },
+    {
+      name: 'TikTok',
+      icon: faTiktok,
+      url: SOCIAL_LINKS.tiktok,
+      color: 'hover:bg-black'
+    }
+  ];
+
   return (
     <div
       dir="rtl"
@@ -161,7 +201,6 @@ export default function StoreLayout() {
         <div className="max-w-7xl mx-auto px-3 sm:px-6">
           <div className="min-h-[76px] sm:min-h-[88px] flex items-center justify-between gap-3">
 
-            {/* Logo */}
             <Link to="/" className="flex items-center shrink-0">
               <Logo />
             </Link>
@@ -183,7 +222,7 @@ export default function StoreLayout() {
               ))}
             </nav>
 
-            {/* Search Desktop */}
+            {/* Desktop Search */}
             <form
               onSubmit={handleSearch}
               className="hidden md:block flex-1 max-w-[280px] xl:max-w-[330px]"
@@ -210,9 +249,8 @@ export default function StoreLayout() {
             {/* Header Actions */}
             <div className="flex items-center gap-3 sm:gap-5 shrink-0">
 
-              {/* WhatsApp */}
               <a
-                href={`https://wa.me/${WHATSAPP_NUMBER}`}
+                href={SOCIAL_LINKS.whatsapp}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="تواصل معنا عبر واتساب"
@@ -222,17 +260,6 @@ export default function StoreLayout() {
                 <span className="text-[10px] font-bold">واتساب</span>
               </a>
 
-              {/* Account */}
-              <Link
-                to={user ? '/profile' : '/login'}
-                aria-label="حسابي"
-                className="hidden sm:flex flex-col items-center gap-1 text-[#34533c] hover:text-[#78966c] transition"
-              >
-                <FontAwesomeIcon icon={faUser} className="text-lg" />
-                <span className="text-[10px] font-bold">حسابي</span>
-              </Link>
-
-              {/* Cart */}
               <Link
                 to="/cart"
                 aria-label="سلة المشتريات"
@@ -251,7 +278,6 @@ export default function StoreLayout() {
                 )}
               </Link>
 
-              {/* Admin */}
               {isAdmin && (
                 <Link
                   to="/admin"
@@ -262,7 +288,6 @@ export default function StoreLayout() {
                 </Link>
               )}
 
-              {/* Login / Logout */}
               {user ? (
                 <button
                   onClick={logout}
@@ -282,7 +307,6 @@ export default function StoreLayout() {
                 </Link>
               )}
 
-              {/* Mobile Menu */}
               <button
                 type="button"
                 onClick={() => setMobileMenu(!mobileMenu)}
@@ -316,7 +340,7 @@ export default function StoreLayout() {
           </form>
         </div>
 
-        {/* Mobile / Tablet Menu */}
+        {/* Mobile Menu */}
         {mobileMenu && (
           <div className="lg:hidden bg-white border-t border-gray-100 px-4 py-3 shadow-lg space-y-1">
             {navItems.map((item) => (
@@ -331,9 +355,8 @@ export default function StoreLayout() {
               </Link>
             ))}
 
-            {/* WhatsApp Mobile Menu */}
             <a
-              href={`https://wa.me/${WHATSAPP_NUMBER}`}
+              href={SOCIAL_LINKS.whatsapp}
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center gap-3 p-3 rounded-xl text-sm font-bold text-[#25D366] hover:bg-[#f3f6ef]"
@@ -383,8 +406,10 @@ export default function StoreLayout() {
       {/* Footer */}
       <footer id="contact" className="bg-[#173d2b] text-white mt-10">
         <div className="max-w-7xl mx-auto px-5 py-10">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
 
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+
+            {/* About */}
             <div>
               <Link to="/" className="inline-flex mb-4">
                 <Logo footer />
@@ -396,24 +421,67 @@ export default function StoreLayout() {
               </p>
             </div>
 
+            {/* Contact */}
             <div>
-              <h3 className="font-bold text-lg mb-4">تواصل معنا</h3>
+              <h3 className="font-bold text-lg mb-5">تواصل معنا</h3>
 
               <div className="space-y-4 text-sm text-white/80">
-                <p className="flex items-center gap-3">
+                <Link
+                  to="/#products"
+                  className="flex items-center gap-3 hover:text-[#c3d5a5] transition"
+                >
                   <FontAwesomeIcon icon={faMagnifyingGlass} className="text-[#c3d5a5]" />
-                  <Link to="/#products" className="hover:text-white">
-                    اكتشف منتجاتنا
-                  </Link>
-                </p>
+                  اكتشف منتجاتنا
+                </Link>
 
-                <p className="flex items-center gap-3">
+                <Link
+                  to="/#design"
+                  className="flex items-center gap-3 hover:text-[#c3d5a5] transition"
+                >
                   <FontAwesomeIcon icon={faPalette} className="text-[#c3d5a5]" />
-                  <Link to="/#design" className="hover:text-white">
-                    خدمات التصميم والتنسيق
-                  </Link>
-                </p>
+                  خدمات التصميم والتنسيق
+                </Link>
+
+                <a
+                  href={SOCIAL_LINKS.whatsapp}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-3 hover:text-[#25D366] transition"
+                >
+                  <FontAwesomeIcon icon={faWhatsapp} className="text-[#25D366]" />
+                  تواصل معنا عبر واتساب
+                </a>
               </div>
+            </div>
+
+            {/* Social Media */}
+            <div>
+              <h3 className="font-bold text-lg mb-4">تابعنا على</h3>
+
+              <p className="text-sm text-white/60 leading-7 mb-5">
+                تابع VERDA على مواقع التواصل الاجتماعي
+                واكتشف أحدث النباتات والعروض.
+              </p>
+
+              <div className="flex items-center gap-3 flex-wrap">
+                {socialItems.map((item) => (
+                  <a
+                    key={item.name}
+                    href={item.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={item.name}
+                    title={item.name}
+                    className={`w-11 h-11 rounded-full bg-white/10 border border-white/10 flex items-center justify-center text-white text-lg transition-all duration-300 hover:-translate-y-1 hover:text-white ${item.color}`}
+                  >
+                    <FontAwesomeIcon icon={item.icon} />
+                  </a>
+                ))}
+              </div>
+
+              <p className="text-xs text-white/40 mt-4">
+                يسعدنا تواصلك معنا دائماً 🌿
+              </p>
             </div>
           </div>
 

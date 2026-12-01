@@ -17,11 +17,11 @@ export default function Header() {
     if (token && user) {
       setIsLoggedIn(true);
 
-      try {
-        setUserName(JSON.parse(user).fullName || 'حسابي');
-      } catch {
-        setUserName('حسابي');
-      }
+      // try {
+      //   setUserName(JSON.parse(user).fullName || 'حسابي');
+      // } catch {
+      //   setUserName('حسابي');
+      // }
     }
   }, []);
 
